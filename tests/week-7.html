@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 7 Test — Suman Korean</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<header><h1>🇰🇷 Suman Korean</h1><p>Restaurant serving + overall Korean · 2 hours/day · 2 months</p>
+<nav class="nav"><a href="../index.html">🏠 Hub</a><a href="../index.html#lessons">📚 Daily Lessons</a><a href="../index.html#tests">📝 Weekly Tests</a><a href="../level-test.html">🎯 Level Test</a><a href="../roadmap.html">🗺️ Roadmap</a><a href="../vocabulary.html">🃏 Vocabulary</a><a href="../grammar.html">🧩 Grammar</a><a href="../listening.html">🎧 Listening</a><a href="../hangul.html">🔡 Hangul</a><a href="../progress.html">📈 Progress</a></nav></header>
+<main><section class="card"><h2>Week 7 Test — Level 7 📝</h2>
+<p>Week 7 — Boss, kitchen and fast listening. Answer yourself first, then analyse: where wrong, correct answer, why, <b>Related question</b> below.</p>
+<div id="qs"></div></section>
+<section class="card"><h3>✍️ Writing</h3><p id="writePrompt"></p><input id="write" placeholder="여기에 쓰세요…"></section>
+<section class="card"><h3>🎙️ Speaking</h3><p>Speak 30–60 seconds using this week sentences.</p>
+<button id="rec">🎙️ Record</button><span id="recStatus"></span><textarea id="speak" rows="4" placeholder="여기에 쓰세요…"></textarea>
+<button class="ghost" id="model">✅ Show correct speaking answer</button><div id="modelBox"></div></section>
+<section class="card"><button class="ghost" id="analyse">🔍 Analyse my answers</button>
+<button id="submit">✅ Submit Week 7 Test to Yuwaraj</button>
+<a href="../index.html#tests"><button class="ghost">🏠 Back to Hub</button></a>
+<div id="analysis"></div><p id="note"></p></section>
+<script>
+const sents=[];DAYS.forEach(d=>{if(d.week===7)d.sents.forEach(s=>sents.push(s))});
+const qs=[0,7,14,21,28].map(x=>sents[x%sents.length]); const ans={};
+qs.innerHTML=qs.map((s,i)=>{let others=sents.filter(x=>x[1]!==s[1]);
+ let opts=[s[1],others[(i*3)%others.length][1],others[(i*3+5)%others.length][1]];
+ return '<div class="sent"><b>Question '+(i+1)+' of 5</b><p>What does <span class="kr">'+esc(s[0])+'</span> mean?</p>'+
+ opts.map((o,j)=>'<button class="ghost" onclick="pick('+i+','+j+',this)">'+esc(o)+'</button>').join('')+'<div id="fb'+i+'"></div></div>'}).join('');
+function pick(i,j,btn){ans[i]=j;document.getElementById('fb'+i).innerHTML=(j===0?'✅ Correct!':'❌ Wrong. Correct: <b>'+esc(qs[i][1])+'</b> — because '+esc(qs[i][0])+' means that in polite customer Korean.')+'<br><b>Reason:</b> Polite customer Korean meaning above.<div><b>Similar question</b><br>Say it 3 times: <span class="kr">'+esc(qs[i][0])+'</span> <button class="ghost" onclick="speak(qs['+i+'][0])">🔊 Listen</button></div>'}
+writePrompt.innerHTML='Write in Korean: <b>'+esc(qs[0][1])+'</b>';
+rec.onclick=()=>record(rec,recStatus,speak);
+const modelText=qs.map(s=>s[0]).join(' ');
+model.onclick=()=>{modelBox.innerHTML='<div class="card"><b>Correct speaking answer:</b><p class="kr">'+esc(modelText)+'</p><button onclick="speak(modelText)">🔊 Listen</button><button id="fill">✍️ Write correct speaking answer for me</button></div>';speak(modelText);fill.onclick=()=>speak.value=modelText;};
+function analyse(){let score=qs.filter((_,i)=>ans[i]===0).length;let wok=norm(write.value)===norm(qs[0][0]);
+ analysis.innerHTML='<div class="card"><h3>Week 7 analysis: '+score+'/5 meaning, writing '+(wok?'✅ correct':'✏️ correct: <b class="kr">'+esc(qs[0][0])+'</b>')+'</h3><ul>'+
+ qs.map((s,i)=>'<li>'+(ans[i]===0?'✅':'❌')+' <span class="kr">'+esc(s[0])+'</span> = '+esc(s[1])+'<div><b>Related question</b><br>Use it in speaking today.</div></li>').join('')+
+ '</ul><p><b>Suggestion:</b> '+(score===5&&wok?'Excellent — ready for next week.':'Review wrong sentences, say each 10 times, then submit.')+'</p></div>';
+ return {score,wok}}
+analyseBtn=document.getElementById('analyse');analyseBtn.onclick=analyse;
+document.getElementById('submit').onclick=function(){let a=analyse();
+ let result='🇰🇷 SUMAN KOREAN — WEEK 7 TEST RECORD\nLevel 7\nMeaning: '+a.score+'/5\nWriting: '+(write.value||'(empty)')+' | correct: '+qs[0][0]+'\nSpeaking: '+(speak.value||'(empty)');
+ submitRecord('Suman Sapkota — Week 7 Test','Week 7 Test Level 7',Math.round(a.score/5*100)+'%',result,{week:7},this,note);};
+</script></main><script src="../assets/data.js"></script><script src="../assets/app.js"></script></body></html>
