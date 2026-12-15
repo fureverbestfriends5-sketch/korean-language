@@ -182,3 +182,4 @@ function hideAnswerSetup(){document.querySelectorAll('.sent').forEach(function(c
   if(hid)inp.placeholder='Memory bata lekha… English/Nepali meaning herera Korean lekha'};
  let chk=card.querySelector('button[onclick^="checkWrite"]');if(chk)chk.addEventListener('click',function(){card.classList.remove('answerHidden');card.querySelectorAll('.kr,.rom').forEach(e=>e.style.display='');card.querySelectorAll('.small').forEach(e=>{if(e.textContent.includes('Word by word'))e.style.display=''});btn.textContent='🙈 Hide Korean + roman'});inp.parentNode.insertBefore(btn,inp);inp.parentNode.insertBefore(document.createElement('br'),inp)})}
 document.addEventListener('DOMContentLoaded',function(){setTimeout(hideAnswerSetup,300)});
+setTimeout(hideAnswerSetup,100);setTimeout(hideAnswerSetup,800);setTimeout(hideAnswerSetup,2000);
