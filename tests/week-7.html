@@ -1,10 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Week 7 Test — Suman Korean</title><link rel="stylesheet" href="../assets/style.css"><script src="../assets/data.js"></script><script src="../assets/app.js"></script></head><body>
+<title>Week 7 Test — Suman Korean</title><link rel="stylesheet" href="../assets/style.css"><link rel="manifest" href="../manifest.json"><script src="../assets/data.js"></script><script src="../assets/app.js"></script></head><body>
 <header><h1>🇰🇷 Suman Korean</h1><p>Restaurant serving + overall Korean · 2 hours/day · 2 months</p>
-<nav class="nav"><a href="../index.html">🏠 Hub</a><a href="../index.html#lessons">📚 Daily Lessons</a><a href="../index.html#tests">📝 Weekly Tests</a><a href="../level-test.html">🎯 Level Test</a><a href="../roadmap.html">🗺️ Roadmap</a><a href="../vocabulary.html">🃏 Vocabulary</a><a href="../grammar.html">🧩 Grammar</a><a href="../listening.html">🎧 Listening</a><a href="../hangul.html">🔡 Hangul</a><a href="../progress.html">📈 Progress</a></nav></header>
+<p><button class="ghost" onclick="toggleDark()">🌙 Dark</button> <button class="ghost" onclick="toggleFont()">🔠 Big font</button> <button class="ghost" onclick="cycleVoice()">🗣️ Voice</button></p><nav class="nav"><a href="../index.html">🏠 Hub</a><a href="../index.html#lessons">📚 Daily Lessons</a><a href="../index.html#tests">📝 Weekly Tests</a><a href="../level-test.html">🎯 Level Test</a><a href="../roadmap.html">🗺️ Roadmap</a><a href="../vocabulary.html">🃏 Vocabulary</a><a href="../grammar.html">🧩 Grammar</a><a href="../listening.html">🎧 Listening</a><a href="../hangul.html">🔡 Hangul</a><a href="../progress.html">📈 Progress</a><a href="../serving-flow.html">🍽️ Serving Flow</a><a href="../emergency.html">🚨 Emergency</a><a href="../menu.html">🍲 Menu</a><a href="../outside.html">🌍 Outside Talk</a><a href="../search.html">🔎 Search</a><a href="../teacher.html">👩‍🏫 Teacher</a></nav></header>
 <main><section class="card"><h2>Week 7 Test — Level 7 📝</h2>
 <p>Week 7 — Boss, kitchen and fast listening. Answer yourself first, then analyse: where wrong, correct answer, why, <b>Related question</b> below.</p>
 <div id="qs"></div></section>
+<section class="card"><h3>🎧 Listening question</h3><p>Listen, then choose meaning. Numbers/prices included in Week 1/6.</p>
+<button class="ghost" id="lisPlay">🔊 Play</button> <button class="ghost" id="lisSlow">🐢 Slow</button><div id="lisOpts"></div></section>
+<section class="card"><h3>📖 Reading dialogue</h3><p class="kr">손님: 물 주세요.<br>직원: 네, 바로 가져다드리겠습니다.</p>
+<p>What does the customer want?</p><button class="ghost" onclick="this.insertAdjacentHTML('afterend','<div>✅ Correct! Reason: 물 = water. Similar: 메뉴판 주세요 = menu please.</div>')">Water</button>
+<button class="ghost" onclick="this.insertAdjacentHTML('afterend','<div>❌ Wrong. Correct: Water. Reason: 물 주세요. Similar: 콜라 주세요.</div>')">Cola</button></section>
 <section class="card"><h3>✍️ Writing</h3><p id="writePrompt"></p><input id="write" placeholder="여기에 쓰세요…"></section>
 <section class="card"><h3>🎙️ Speaking</h3><p>Speak 30–60 seconds using this week sentences.</p>
 <button id="rec">🎙️ Record</button><span id="recStatus"></span><textarea id="speak" rows="4" placeholder="여기에 쓰세요…"></textarea>
@@ -14,24 +19,28 @@
 <a href="../index.html#tests"><button class="ghost">🏠 Back to Hub</button></a>
 <div id="analysis"></div><p id="note"></p></section>
 <script>
-const sents=[];DAYS.forEach(d=>{if(d.week===7)d.sents.forEach(s=>sents.push(s))});
+const sents=[];DAYS.forEach((d,di)=>{if(7===8||d.week===7)d.sents.forEach(s=>sents.push([s[0],s[1],di+1]))});
 const qs=[0,3,7,10,14,17,21,24,28,31].map(x=>sents[x%sents.length]); const ans={};
 document.getElementById('qs').innerHTML=qs.map((s,i)=>{let others=sents.filter(x=>x[1]!==s[1]);
  let opts=shuffleSeed([[s[1],1],[others[(i*3)%others.length][1],0],[others[(i*3+5)%others.length][1],0]],7*100+i);
  return '<div class="sent"><b>Question '+(i+1)+' of 10</b><p>What does <span class="kr">'+esc(s[0])+'</span> mean?</p>'+
  opts.map(o=>'<button class="ghost" onclick="pick('+i+','+o[1]+',this)">'+esc(o[0])+'</button>').join('')+'<div id="fb'+i+'"></div></div>'}).join('');
-function pick(i,j,btn){ans[i]=j;document.getElementById('fb'+i).innerHTML=(j===1?'✅ Correct!':'❌ Wrong. Correct: <b>'+esc(qs[i][1])+'</b> — because '+esc(qs[i][0])+' means that in polite customer Korean.')+'<br><b>Reason:</b> Polite customer Korean meaning above.<div><b>Similar question</b><br>Say it 3 times: <span class="kr">'+esc(qs[i][0])+'</span> <button class="ghost" onclick="speak(qs['+i+'][0])">🔊 Listen</button></div>'}
+function pick(i,j,btn){ans[i]=j;if(j!==1)saveMistake(qs[i][0],qs[i][1]);document.getElementById('fb'+i).innerHTML=(j===1?'✅ Correct!':'❌ Wrong. Correct: <b>'+esc(qs[i][1])+'</b> — because '+esc(qs[i][0])+' means that in polite customer Korean.')+'<br><b>Reason:</b> Polite customer Korean meaning above.<div><b>Similar question</b><br>Say it 3 times: <span class="kr">'+esc(qs[i][0])+'</span> <button class="ghost" onclick="speak(qs['+i+'][0])">🔊 Listen</button></div>'}
+(function(){let ls=qs[1];lisPlay.onclick=()=>speak(ls[0]);lisSlow.onclick=()=>speakSpeed(ls[0],0.6);
+window.lisPick=function(btn,ok){btn.insertAdjacentHTML('afterend','<div>'+(ok?'✅ Correct listening!':'❌ Wrong. Correct: '+esc(ls[1]))+'<br><b>Reason:</b> Listen for polite ending.<br><b>Similar question:</b> Play fast and repeat.</div>')};
+let lo=shuffleSeed([[ls[1],1],[qs[2][1],0],[qs[3][1],0]],7*31);
+lisOpts.innerHTML=lo.map(o=>'<button class="ghost" onclick="lisPick(this,'+o[1]+')">'+esc(o[0])+'</button>').join('')})();
 writePrompt.innerHTML='Write in Korean: <b>'+esc(qs[0][1])+'</b>';
 rec.onclick=()=>record(rec,recStatus,speak);
 const modelText=qs.map(s=>s[0]).join(' ');
 model.onclick=()=>{modelBox.innerHTML='<div class="card"><b>Correct speaking answer:</b><p class="kr">'+esc(modelText)+'</p><button onclick="speak(modelText)">🔊 Listen</button></div>';speak(modelText);};
 function analyse(){let score=qs.filter((_,i)=>ans[i]===1).length;let wok=norm(write.value)===norm(qs[0][0]);
  analysis.innerHTML='<div class="card"><h3>Week 7 analysis: '+score+'/10 meaning, writing '+(wok?'✅ correct':'✏️ correct: <b class="kr">'+esc(qs[0][0])+'</b>')+'</h3><ul>'+
- qs.map((s,i)=>'<li>'+(ans[i]===1?'✅':'❌')+' <span class="kr">'+esc(s[0])+'</span> = '+esc(s[1])+'<div><b>Related question</b><br>Use it in speaking today.</div></li>').join('')+
- '</ul><p><b>Suggestion:</b> '+(score>=8&&wok?'Excellent — ready for next week.':'Review wrong sentences, say each 10 times, then submit.')+'</p></div>';
+ qs.map((s,i)=>'<li>'+(ans[i]===1?'✅':'❌')+' <span class="kr">'+esc(s[0])+'</span> = '+esc(s[1])+(ans[i]===1?'':' — review <a href="../lessons/day-'+s[2]+'.html">Day '+s[2]+'</a>')+'<div><b>Related question</b><br>Use it in speaking today.</div></li>').join('')+
+ '</ul><p><b>Suggestion:</b> '+(score>=8&&wok?'✅ PASS 80%+ — ready for next week.':'🔒 Not passed yet (need 8/10 + writing). Review linked days, say each 10 times, test again.')+'</p></div>';
  return {score,wok}}
 analyseBtn=document.getElementById('analyse');analyseBtn.onclick=analyse;
 document.getElementById('submit').onclick=function(){let a=analyse();
- let result='🇰🇷 SUMAN KOREAN — WEEK 7 TEST RECORD\nLevel 7\nMeaning: '+a.score+'/10\nWriting: '+(write.value||'(empty)')+' | correct: '+qs[0][0]+'\nSpeaking: '+(speak.value||'(empty)');
+ let result='🇰🇷 SUMAN KOREAN — WEEK 7 TEST RECORD\nLevel 7\nMeaning: '+a.score+'/5\nWriting: '+(write.value||'(empty)')+' | correct: '+qs[0][0]+'\nSpeaking: '+(speak.value||'(empty)');
  submitRecord('Suman Sapkota — Week 7 Test','Week 7 Test Level 7',Math.round(a.score/10*100)+'%',result,{week:7},this,note);};
-</script></main></body></html>
+</script></main><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("../sw.js").catch(()=>{})}</script></body></html>
