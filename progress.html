@@ -1,12 +1,19 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Progress — Suman Korean</title><link rel="stylesheet" href="assets/style.css"><script src="assets/data.js"></script><script src="assets/app.js"></script></head><body>
+<title>Progress — Suman Korean</title><link rel="stylesheet" href="assets/style.css"><link rel="manifest" href="manifest.json"><script src="assets/data.js"></script><script src="assets/app.js"></script></head><body>
 <header><h1>🇰🇷 Suman Korean</h1><p>Restaurant serving + overall Korean · 2 hours/day · 2 months</p>
-<nav class="nav"><a href="index.html">🏠 Hub</a><a href="index.html#lessons">📚 Daily Lessons</a><a href="index.html#tests">📝 Weekly Tests</a><a href="level-test.html">🎯 Level Test</a><a href="roadmap.html">🗺️ Roadmap</a><a href="vocabulary.html">🃏 Vocabulary</a><a href="grammar.html">🧩 Grammar</a><a href="listening.html">🎧 Listening</a><a href="hangul.html">🔡 Hangul</a><a href="progress.html">📈 Progress</a></nav></header>
-<main><section class="card"><h2>📈 My progress</h2><div id="prog"></div>
-<p>Records also submit directly to Yuwaraj. Keep daily streak: one Day lesson every day, Weekly Test after each week.</p></section>
-<script>let done=[];try{done=JSON.parse(localStorage.getItem('sumanDone')||'[]')}catch(e){}
-let pr={};try{pr=JSON.parse(localStorage.getItem('sumanProgress')||'{}')}catch(e){}
+<p><button class="ghost" onclick="toggleDark()">🌙 Dark</button> <button class="ghost" onclick="toggleFont()">🔠 Big font</button> <button class="ghost" onclick="cycleVoice()">🗣️ Voice</button></p><nav class="nav"><a href="index.html">🏠 Hub</a><a href="index.html#lessons">📚 Daily Lessons</a><a href="index.html#tests">📝 Weekly Tests</a><a href="level-test.html">🎯 Level Test</a><a href="roadmap.html">🗺️ Roadmap</a><a href="vocabulary.html">🃏 Vocabulary</a><a href="grammar.html">🧩 Grammar</a><a href="listening.html">🎧 Listening</a><a href="hangul.html">🔡 Hangul</a><a href="progress.html">📈 Progress</a><a href="serving-flow.html">🍽️ Serving Flow</a><a href="emergency.html">🚨 Emergency</a><a href="menu.html">🍲 Menu</a><a href="outside.html">🌍 Outside Talk</a><a href="search.html">🔎 Search</a><a href="teacher.html">👩‍🏫 Teacher</a></nav></header>
+<main><section class="card"><h2>📈 My progress</h2><div id="prog"></div><div id="badges"></div>
+<h3>❌ Mero galti haru</h3><div id="mist"></div><h3>★ Saved sentences</h3><div id="bm"></div>
+<p>Records also submit directly to Yuwaraj's Sheet. Only Yuwaraj sees them.</p></section>
+<script>let pr={};try{pr=JSON.parse(localStorage.getItem('sumanProgress')||'{}')}catch(e){}
 let dayDone=Object.keys(pr).filter(k=>k.includes('Day ')).length;
 let testDone=Object.keys(pr).filter(k=>k.includes('Test')).length;
-let studyDays=[];try{studyDays=JSON.parse(localStorage.getItem('sumanDays')||'[]')}catch(e){}
-prog.innerHTML='<p><b>Lessons:</b> '+dayDone+'/56 complete</p><p><b>Weekly tests:</b> '+testDone+'/8</p><p><b>Study days / streak base:</b> '+studyDays.length+' day(s)</p><p><b>Scores:</b> '+esc(Object.entries(pr).map(([k,v])=>k+': '+v.score).join(', ')||'none yet')+'</p>';</script></main></body></html>
+prog.innerHTML='<p>🔥 <b>Streak:</b> '+streak()+' day(s)</p><p><b>Lessons:</b> '+dayDone+'/56 <progress value="'+dayDone+'" max="56"></progress></p>'+
+'<p><b>Weekly tests:</b> '+testDone+'/8</p><p><b>Scores:</b> '+esc(Object.entries(pr).map(([k,v])=>k+': '+v.score).join(', ')||'none yet')+'</p>'+
+[1,2,3,4,5,6,7,8].map(w=>{let c=Math.max(0,Math.min(7,dayDone-(w-1)*7));return '<p>Week '+w+' '+c+'/7 <progress value="'+c+'" max="7"></progress></p>'}).join('');
+badges.innerHTML='<h3>🏅 Badges</h3><p>'+[1,2,3,4,5,6,7,8].map(w=>dayDone>=w*7?'🏅 Week '+w+' done':'⬜ Week '+w).join(' · ')+
+(dayDone>=56?' · 🎓 <a href="certificate.html">Serving Ready certificate</a>':'')+'</p>';
+try{let m=JSON.parse(localStorage.getItem('sumanMistakes')||'[]');
+mist.innerHTML=m.length?m.map(x=>'<p><span class="kr">'+esc(x.ko)+'</span> — '+esc(x.en)+' <button class="ghost" onclick="speak(\''+x.ko.replace(/'/g,'')+'\')">🔊</button></p>').join(''):'No mistakes yet.'}catch(e){}
+try{let b=JSON.parse(localStorage.getItem('sumanBookmarks')||'[]');
+bm.innerHTML=b.length?b.map(x=>'<p>★ <span class="kr">'+esc(x.ko)+'</span> — '+esc(x.en)+'</p>').join(''):'Tap ☆ Save on any lesson sentence.'}catch(e){}</script></main><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script></body></html>

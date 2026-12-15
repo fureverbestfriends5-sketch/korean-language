@@ -1,17 +1,22 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Grammar — Suman Korean</title><link rel="stylesheet" href="assets/style.css"><script src="assets/data.js"></script><script src="assets/app.js"></script></head><body>
+<title>Grammar — Suman Korean</title><link rel="stylesheet" href="assets/style.css"><link rel="manifest" href="manifest.json"><script src="assets/data.js"></script><script src="assets/app.js"></script></head><body>
 <header><h1>🇰🇷 Suman Korean</h1><p>Restaurant serving + overall Korean · 2 hours/day · 2 months</p>
-<nav class="nav"><a href="index.html">🏠 Hub</a><a href="index.html#lessons">📚 Daily Lessons</a><a href="index.html#tests">📝 Weekly Tests</a><a href="level-test.html">🎯 Level Test</a><a href="roadmap.html">🗺️ Roadmap</a><a href="vocabulary.html">🃏 Vocabulary</a><a href="grammar.html">🧩 Grammar</a><a href="listening.html">🎧 Listening</a><a href="hangul.html">🔡 Hangul</a><a href="progress.html">📈 Progress</a></nav></header>
-<main><section class="card"><h2>🧩 Grammar for speaking</h2>
-<ul>
-<li><b>-주세요</b> please give/do: 물 주세요. (Please give me water.)</li>
-<li><b>-세요</b> polite question/request: 앉으세요. (Please sit.)</li>
-<li><b>-예요/이에요</b> is: 학생이에요. (I am a student.)</li>
-<li><b>-입니다</b> formal is: 오천 원입니다. (It is 5,000 won.)</li>
-<li><b>-해요</b> do: 공부해요. (I study.)</li>
-<li><b>-했어요</b> past: 일했어요. (I worked.)</li>
-<li><b>-고 싶어요</b> want to: 서빙 배우고 싶어요. (I want to learn serving.)</li>
-<li><b>-ㄹ까요?</b> shall I?: 도와드릴까요? (Shall I help?)</li>
-<li><b>-겠습니다</b> I will (polite service): 확인해 드리겠습니다. (I will check.)</li>
-<li><b>안 / 못</b> not / cannot: 이해 못 해요. (I don't understand.)</li>
-</ul><p>Every answer feedback on lesson/test pages gives reason + similar question using these patterns.</p></section></main></body></html>
+<p><button class="ghost" onclick="toggleDark()">🌙 Dark</button> <button class="ghost" onclick="toggleFont()">🔠 Big font</button> <button class="ghost" onclick="cycleVoice()">🗣️ Voice</button></p><nav class="nav"><a href="index.html">🏠 Hub</a><a href="index.html#lessons">📚 Daily Lessons</a><a href="index.html#tests">📝 Weekly Tests</a><a href="level-test.html">🎯 Level Test</a><a href="roadmap.html">🗺️ Roadmap</a><a href="vocabulary.html">🃏 Vocabulary</a><a href="grammar.html">🧩 Grammar</a><a href="listening.html">🎧 Listening</a><a href="hangul.html">🔡 Hangul</a><a href="progress.html">📈 Progress</a><a href="serving-flow.html">🍽️ Serving Flow</a><a href="emergency.html">🚨 Emergency</a><a href="menu.html">🍲 Menu</a><a href="outside.html">🌍 Outside Talk</a><a href="search.html">🔎 Search</a><a href="teacher.html">👩‍🏫 Teacher</a></nav></header>
+<main><section class="card"><h2>🧩 Grammar for speaking — pattern + Nepali + drill</h2><div id="g"></div></section>
+<script>const G=[
+['-주세요','please give/do — dinus','물 주세요.','Please give me water.','메뉴판 주세요.'],
+['-세요','polite request — garnus','앉으세요.','Please sit.','기다리세요.'],
+['-예요/이에요','is — ho','학생이에요.','I am a student.','친구예요.'],
+['-입니다','formal is — ho (formal)','오천 원입니다.','It is 5,000 won.','한 분입니다.'],
+['-해요','do — garchu','공부해요.','I study.','일해요.'],
+['-했어요','past — gare','일했어요.','I worked.','공부했어요.'],
+['-고 싶어요','want to — garna chahanchhu','서빙 배우고 싶어요.','I want to learn serving.','한국어 잘하고 싶어요.'],
+['-ㄹ까요?','shall I? — garu?','도와드릴까요?','Shall I help?','물 드릴까요?'],
+['-겠습니다','I will (service) — garnechhu','확인해 드리겠습니다.','I will check.','가져다드리겠습니다.'],
+['안 / 못','not / cannot — gardina / sakdina','이해 못 해요.','I don\'t understand.','안 먹어요.'],
+['-으면','if — bhane','필요하시면 불러 주세요.','If you need, call me.','시간 있으면 만나요.'],
+['-ㄹ 거예요','will (future) — garnechhu','내일 일할 거예요.','I will work tomorrow.','열심히 할 거예요.'],
+['-아서/어서','because/so — bhayera','바빠서 못 갔어요.','I was busy so I couldn\'t go.','맛있어서 좋아요.']];
+g.innerHTML=G.map((x,i)=>'<div class="sent"><b>'+x[0]+'</b> — '+x[1]+'<br><span class="kr">'+x[2]+'</span> '+x[3]+
+' <button class="ghost" onclick="speak(G['+i+'][2])">🔊</button><br>Drill: write similar — <span class="kr">'+x[4]+'</span> '+
+'<input class="write" placeholder="여기에 쓰세요…"><button class="ghost" onclick="let v=this.parentElement.querySelector(\'.write\').value;this.insertAdjacentHTML(\'afterend\',norm(v)===norm(G['+i+'][4])?\'<div>✅ Correct! Reason: same pattern. Similar: say it 3 times.</div>\':\'<div>❌ Correct: <span class=kr>'+x[4]+'</span> Reason: copy the pattern ending. Similar: try again slowly.</div>\')">✅ Check</button></div>').join('');</script></main><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script></body></html>

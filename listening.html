@@ -1,11 +1,21 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Listening — Suman Korean</title><link rel="stylesheet" href="assets/style.css"><script src="assets/data.js"></script><script src="assets/app.js"></script></head><body>
+<title>Listening — Suman Korean</title><link rel="stylesheet" href="assets/style.css"><link rel="manifest" href="manifest.json"><script src="assets/data.js"></script><script src="assets/app.js"></script></head><body>
 <header><h1>🇰🇷 Suman Korean</h1><p>Restaurant serving + overall Korean · 2 hours/day · 2 months</p>
-<nav class="nav"><a href="index.html">🏠 Hub</a><a href="index.html#lessons">📚 Daily Lessons</a><a href="index.html#tests">📝 Weekly Tests</a><a href="level-test.html">🎯 Level Test</a><a href="roadmap.html">🗺️ Roadmap</a><a href="vocabulary.html">🃏 Vocabulary</a><a href="grammar.html">🧩 Grammar</a><a href="listening.html">🎧 Listening</a><a href="hangul.html">🔡 Hangul</a><a href="progress.html">📈 Progress</a></nav></header>
-<main><section class="card"><h2>🎧 Listening dictation</h2><p>Listen, write what you hear (scan notebook or Roman → Korean also works), then check.</p>
-<button id="play">🔊 Play sentence</button><input id="write" class="write" placeholder="여기에 쓰세요…">
-<button id="check">✅ Check answer</button><button class="ghost" id="next">Next →</button><div id="fb"></div></section>
-<script>let all=[];DAYS.forEach(d=>d.sents.forEach(s=>all.push(s)));let i=Math.floor(Math.random()*all.length);
-play.onclick=()=>speak(all[i][0]);next.onclick=()=>{i=(i+1)%all.length;write.value='';fb.innerHTML='';speak(all[i][0])};
-check.onclick=()=>{let ok=norm(write.value)===norm(all[i][0]);
-fb.innerHTML='<div>'+(ok?'✅ Correct!':'❌ Wrong. You wrote: '+esc(write.value||'(empty)'))+'<br><b>Correct:</b> <span class="kr">'+esc(all[i][0])+'</span> — '+esc(all[i][1])+'<br><b>Reason:</b> Listen for polite ending 요/니다/세요.<br><b>Similar question:</b> Listen and write next sentence.</div>'};</script></main></body></html>
+<p><button class="ghost" onclick="toggleDark()">🌙 Dark</button> <button class="ghost" onclick="toggleFont()">🔠 Big font</button> <button class="ghost" onclick="cycleVoice()">🗣️ Voice</button></p><nav class="nav"><a href="index.html">🏠 Hub</a><a href="index.html#lessons">📚 Daily Lessons</a><a href="index.html#tests">📝 Weekly Tests</a><a href="level-test.html">🎯 Level Test</a><a href="roadmap.html">🗺️ Roadmap</a><a href="vocabulary.html">🃏 Vocabulary</a><a href="grammar.html">🧩 Grammar</a><a href="listening.html">🎧 Listening</a><a href="hangul.html">🔡 Hangul</a><a href="progress.html">📈 Progress</a><a href="serving-flow.html">🍽️ Serving Flow</a><a href="emergency.html">🚨 Emergency</a><a href="menu.html">🍲 Menu</a><a href="outside.html">🌍 Outside Talk</a><a href="search.html">🔎 Search</a><a href="teacher.html">👩‍🏫 Teacher</a></nav></header>
+<main><section class="card"><h2>🎧 Listening dictation</h2>
+<p>Listen, write what you hear (scan/Roman also works), then check. <span id="counter"></span></p>
+<button id="play">🔊 Normal</button> <button class="ghost" id="slow">🐢 Slow</button> <button class="ghost" id="fast">⚡ Fast</button>
+<button class="ghost" id="replay">🔁 Replay</button>
+<input id="write" class="write" placeholder="여기에 쓰세요…">
+<button id="check">✅ Check answer</button><button class="ghost" id="next">Next →</button><div id="fb"></div><p id="lscore"></p></section>
+<section class="card"><h3>🔢 Number / price listening</h3>
+<button class="ghost" onclick="speak('만 오천 원입니다')">🔊 Play price</button>
+<button class="ghost" onclick="this.insertAdjacentHTML('afterend',' ❌ Wrong. Correct: 15,000원')">5,000원</button>
+<button class="ghost" onclick="this.insertAdjacentHTML('afterend',' ✅ Correct! 만 오천 = 15,000')">15,000원</button>
+<button class="ghost" onclick="this.insertAdjacentHTML('afterend',' ❌ Wrong. Correct: 15,000원')">50,000원</button></section>
+<script>let all=[];DAYS.forEach(d=>d.sents.forEach(s=>all.push(s)));let i=Math.floor(Math.random()*all.length),done=0,okc=0;
+function upd(){counter.textContent='Score: '+okc+'/'+done}
+play.onclick=replay.onclick=()=>speak(all[i][0]);slow.onclick=()=>speakSpeed(all[i][0],0.6);fast.onclick=()=>speakSpeed(all[i][0],1.25);
+next.onclick=()=>{i=(i+1)%all.length;write.value='';fb.innerHTML='';speak(all[i][0])};
+check.onclick=()=>{let ok=norm(write.value)===norm(all[i][0]);done++;if(ok)okc++;else saveMistake(all[i][0],all[i][1]);upd();
+fb.innerHTML='<div>'+(ok?'✅ Correct!':'❌ Wrong. You wrote: '+esc(write.value||'(empty)'))+'<br><b>Correct:</b> <span class="kr">'+esc(all[i][0])+'</span> — '+esc(all[i][1])+'<br><b>Reason:</b> Listen for polite ending 요/니다/세요.<br><b>Similar question:</b> Listen fast, then write next sentence.</div>'};upd();</script></main><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script></body></html>

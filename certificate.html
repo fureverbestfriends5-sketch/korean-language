@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Certificate — Suman Korean</title><link rel="stylesheet" href="assets/style.css"><link rel="manifest" href="manifest.json"><script src="assets/data.js"></script><script src="assets/app.js"></script></head><body>
+<header><h1>🇰🇷 Suman Korean</h1><p>Restaurant serving + overall Korean · 2 hours/day · 2 months</p>
+<p><button class="ghost" onclick="toggleDark()">🌙 Dark</button> <button class="ghost" onclick="toggleFont()">🔠 Big font</button> <button class="ghost" onclick="cycleVoice()">🗣️ Voice</button></p><nav class="nav"><a href="index.html">🏠 Hub</a><a href="index.html#lessons">📚 Daily Lessons</a><a href="index.html#tests">📝 Weekly Tests</a><a href="level-test.html">🎯 Level Test</a><a href="roadmap.html">🗺️ Roadmap</a><a href="vocabulary.html">🃏 Vocabulary</a><a href="grammar.html">🧩 Grammar</a><a href="listening.html">🎧 Listening</a><a href="hangul.html">🔡 Hangul</a><a href="progress.html">📈 Progress</a><a href="serving-flow.html">🍽️ Serving Flow</a><a href="emergency.html">🚨 Emergency</a><a href="menu.html">🍲 Menu</a><a href="outside.html">🌍 Outside Talk</a><a href="search.html">🔎 Search</a><a href="teacher.html">👩‍🏫 Teacher</a></nav></header>
+<main><section class="card" style="text-align:center"><h2>🏅 Serving Ready Certificate</h2>
+<p class="kr">수만 사프코타</p><div id="cert"></div></section>
+<script>let pr={};try{pr=JSON.parse(localStorage.getItem('sumanProgress')||'{}')}catch(e){}
+let n=Object.keys(pr).filter(k=>k.includes('Day ')).length;
+cert.innerHTML=n>=56?'<p>🎓 Completed Day 1–56 Korean serving course. Greeting to payment, complaint, phone, outside talk — ready!</p>'
+:'<p>Progress: '+n+'/56 days. Finish Day 56 to unlock. Ramro garyau, keep going! 🔥</p>'</script></main><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script></body></html>

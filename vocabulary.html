@@ -1,9 +1,21 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vocabulary — Suman Korean</title><link rel="stylesheet" href="assets/style.css"><script src="assets/data.js"></script><script src="assets/app.js"></script></head><body>
+<title>Vocabulary — Suman Korean</title><link rel="stylesheet" href="assets/style.css"><link rel="manifest" href="manifest.json"><script src="assets/data.js"></script><script src="assets/app.js"></script></head><body>
 <header><h1>🇰🇷 Suman Korean</h1><p>Restaurant serving + overall Korean · 2 hours/day · 2 months</p>
-<nav class="nav"><a href="index.html">🏠 Hub</a><a href="index.html#lessons">📚 Daily Lessons</a><a href="index.html#tests">📝 Weekly Tests</a><a href="level-test.html">🎯 Level Test</a><a href="roadmap.html">🗺️ Roadmap</a><a href="vocabulary.html">🃏 Vocabulary</a><a href="grammar.html">🧩 Grammar</a><a href="listening.html">🎧 Listening</a><a href="hangul.html">🔡 Hangul</a><a href="progress.html">📈 Progress</a></nav></header>
-<main><section class="card"><h2>🃏 Vocabulary flashcards</h2><p>Tap card to flip. Listen and say out loud.</p><div id="card" class="card" style="text-align:center;cursor:pointer"></div>
-<button id="next">Next card →</button> <button class="ghost" id="listen">🔊 Listen</button></section>
-<script>let all=[];DAYS.forEach(d=>d.sents.forEach(s=>all.push(s)));let i=0,flip=false;
-function show(){card.innerHTML=flip?'<p>'+esc(all[i][1])+'</p>':'<p class="kr" style="font-size:34px">'+esc(all[i][0])+'</p><p class="small">Tap to see meaning</p>'}
-card.onclick=()=>{flip=!flip;show()};next.onclick=()=>{i=(i+1)%all.length;flip=false;show()};listen.onclick=()=>speak(all[i][0]);show();</script></main></body></html>
+<p><button class="ghost" onclick="toggleDark()">🌙 Dark</button> <button class="ghost" onclick="toggleFont()">🔠 Big font</button> <button class="ghost" onclick="cycleVoice()">🗣️ Voice</button></p><nav class="nav"><a href="index.html">🏠 Hub</a><a href="index.html#lessons">📚 Daily Lessons</a><a href="index.html#tests">📝 Weekly Tests</a><a href="level-test.html">🎯 Level Test</a><a href="roadmap.html">🗺️ Roadmap</a><a href="vocabulary.html">🃏 Vocabulary</a><a href="grammar.html">🧩 Grammar</a><a href="listening.html">🎧 Listening</a><a href="hangul.html">🔡 Hangul</a><a href="progress.html">📈 Progress</a><a href="serving-flow.html">🍽️ Serving Flow</a><a href="emergency.html">🚨 Emergency</a><a href="menu.html">🍲 Menu</a><a href="outside.html">🌍 Outside Talk</a><a href="search.html">🔎 Search</a><a href="teacher.html">👩‍🏫 Teacher</a></nav></header>
+<main><section class="card"><h2>🃏 Vocabulary flashcards</h2><p id="counter"></p>
+<div id="card" class="card" style="text-align:center;cursor:pointer"></div>
+<button id="next">Next card →</button> <button class="ghost" id="listen">🔊 Listen</button>
+<button class="ghost" id="shuffle">🔀 Shuffle</button> <button class="ghost" id="know">✅ Know</button>
+<button class="ghost" id="dont">❌ Don't know</button><p id="vscore"></p></section>
+<script>let all=[];DAYS.forEach((d,di)=>d.sents.forEach(s=>all.push([s[0],s[1],di+1])));
+let i=0,flip=false,known=0,seen=0;
+function show(){counter.textContent='Card '+(i+1)+' / '+all.length+' · Day '+all[i][2];
+card.innerHTML=flip?'<p>'+esc(all[i][1])+'</p><p class="nep">🇳🇵 '+esc(nepaliFor(all[i][1]))+'</p><p class="small">Example: say it in a full sentence at work today.</p>'
+:'<p class="kr" style="font-size:34px">'+esc(all[i][0])+'</p><p class="rom">'+esc(romanize(all[i][0]))+'</p><p class="small">Tap to see meaning</p>'}
+card.onclick=()=>{flip=!flip;show()};
+next.onclick=()=>{i=(i+1)%all.length;flip=false;show()};
+shuffle.onclick=()=>{all=shuffleSeed(all,Date.now()%100000);i=0;flip=false;show()};
+listen.onclick=()=>speak(all[i][0]);
+know.onclick=()=>{known++;seen++;vscore.textContent='Know: '+known+' / '+seen;next.onclick()};
+dont.onclick=()=>{seen++;saveMistake(all[i][0],all[i][1]);vscore.textContent='Know: '+known+' / '+seen+' — saved to mistakes for review';next.onclick()};
+show();</script></main><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script></body></html>

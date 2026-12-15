@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teacher — Suman Korean</title><link rel="stylesheet" href="assets/style.css"><link rel="manifest" href="manifest.json"><script src="assets/data.js"></script><script src="assets/app.js"></script></head><body>
+<header><h1>🇰🇷 Suman Korean</h1><p>Restaurant serving + overall Korean · 2 hours/day · 2 months</p>
+<p><button class="ghost" onclick="toggleDark()">🌙 Dark</button> <button class="ghost" onclick="toggleFont()">🔠 Big font</button> <button class="ghost" onclick="cycleVoice()">🗣️ Voice</button></p><nav class="nav"><a href="index.html">🏠 Hub</a><a href="index.html#lessons">📚 Daily Lessons</a><a href="index.html#tests">📝 Weekly Tests</a><a href="level-test.html">🎯 Level Test</a><a href="roadmap.html">🗺️ Roadmap</a><a href="vocabulary.html">🃏 Vocabulary</a><a href="grammar.html">🧩 Grammar</a><a href="listening.html">🎧 Listening</a><a href="hangul.html">🔡 Hangul</a><a href="progress.html">📈 Progress</a><a href="serving-flow.html">🍽️ Serving Flow</a><a href="emergency.html">🚨 Emergency</a><a href="menu.html">🍲 Menu</a><a href="outside.html">🌍 Outside Talk</a><a href="search.html">🔎 Search</a><a href="teacher.html">👩‍🏫 Teacher</a></nav></header>
+<main><section class="card"><h2>👩‍🏫 Teacher view — Yuwaraj</h2><div id="t"></div>
+<p><b>Where records go:</b> Submit sends writing/speaking transcript to Yuwaraj's Google Sheet “Suman Korean Results”. Only Yuwaraj sees it. Audio itself is not sent, only transcript text.</p>
+<p><b>Privacy:</b> Progress/streak/mistakes/bookmarks stay on Suman's phone browser. Submitted records stay in Yuwaraj's Sheet until he deletes them.</p>
+<h3>❓ Student question box</h3><p>Suman: bujhina bhane yaha lekha, Yuwaraj lai jancha.</p>
+<textarea id="qq" rows="3" placeholder="Bujhina: …"></textarea>
+<button id="qsend">✅ Send question to Yuwaraj</button><p id="qnote"></p></section>
+<script>let pr={};try{pr=JSON.parse(localStorage.getItem('sumanProgress')||'{}')}catch(e){}
+let m=[];try{m=JSON.parse(localStorage.getItem('sumanMistakes')||'[]')}catch(e){}
+let dn=Object.keys(pr).filter(k=>k.includes('Day ')).length;
+t.innerHTML='<p>Lessons '+dn+'/56 · Tests '+Object.keys(pr).filter(k=>k.includes('Test')).length+'/8 · Streak '+streak()+' day(s)</p>'+
+'<p><b>Weekly report:</b> average progress '+Math.round(dn/56*100)+'% · weak sentences: '+m.length+'</p>'+
+'<p><b>Scores:</b> '+esc(Object.entries(pr).map(([k,v])=>k+': '+v.score).join(', ')||'none yet')+'</p>'+
+'<p><b>Mistakes:</b></p>'+(m.length?m.map(x=>'<p><span class="kr">'+esc(x.ko)+'</span> — '+esc(x.en)+'</p>').join(''):'none');
+qsend.onclick=function(){submitRecord('Suman Sapkota — Question','Question','-',qq.value||'(empty)',{},this,qnote)};</script></main><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script></body></html>
