@@ -1,9 +1,14 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Day 40 — Suman Korean</title><link rel="stylesheet" href="../assets/style.css"><script src="../assets/data.js"></script><script src="../assets/app.js"></script></head><body>
+<title>Day 40 — Suman Korean</title><link rel="stylesheet" href="../assets/style.css"><link rel="manifest" href="../manifest.json"><script src="../assets/data.js"></script><script src="../assets/app.js"></script></head><body>
 <header><h1>🇰🇷 Suman Korean</h1><p>Restaurant serving + overall Korean · 2 hours/day · 2 months</p>
-<nav class="nav"><a href="../index.html">🏠 Hub</a><a href="../index.html#lessons">📚 Daily Lessons</a><a href="../index.html#tests">📝 Weekly Tests</a><a href="../level-test.html">🎯 Level Test</a><a href="../roadmap.html">🗺️ Roadmap</a><a href="../vocabulary.html">🃏 Vocabulary</a><a href="../grammar.html">🧩 Grammar</a><a href="../listening.html">🎧 Listening</a><a href="../hangul.html">🔡 Hangul</a><a href="../progress.html">📈 Progress</a></nav></header>
+<p><button class="ghost" onclick="toggleDark()">🌙 Dark</button> <button class="ghost" onclick="toggleFont()">🔠 Big font</button> <button class="ghost" onclick="cycleVoice()">🗣️ Voice</button></p><nav class="nav"><a href="../index.html">🏠 Hub</a><a href="../index.html#lessons">📚 Daily Lessons</a><a href="../index.html#tests">📝 Weekly Tests</a><a href="../level-test.html">🎯 Level Test</a><a href="../roadmap.html">🗺️ Roadmap</a><a href="../vocabulary.html">🃏 Vocabulary</a><a href="../grammar.html">🧩 Grammar</a><a href="../listening.html">🎧 Listening</a><a href="../hangul.html">🔡 Hangul</a><a href="../progress.html">📈 Progress</a><a href="../serving-flow.html">🍽️ Serving Flow</a><a href="../emergency.html">🚨 Emergency</a><a href="../menu.html">🍲 Menu</a><a href="../outside.html">🌍 Outside Talk</a><a href="../search.html">🔎 Search</a><a href="../teacher.html">👩‍🏫 Teacher</a></nav></header>
 <main><section class="card"><p class="small">Week 6 — Payment, phone and reservations</p><h2>Day 40 — Takeout orders</h2>
-<p>Listen, say each sentence <b>10 times out loud</b>, type it in Korean, then speaking + analysis + submit.</p><div id="sents"></div></section>
+<p>Listen, say each sentence <b>10 times out loud</b>, type it in Korean, then speaking + analysis + submit.</p>
+<p><label><input type="checkbox" id="romToggle" checked style="width:auto" onchange="toggleRom(this)"> Show romanization (suruma dekhaune, pachhi lukaune)</label></p>
+<div id="reviewBox"></div><div id="missionBox"></div><div id="sents"></div><div id="extraBox"></div></section>
+<section class="card"><h3>🎭 Role-play dialogue</h3><p>Customer speaks, you answer. Play, then hide your lines and answer yourself.</p>
+<div id="roleplay"></div><button class="ghost" id="playRole">▶ Play dialogue</button> <button class="ghost" id="hideRole">🙈 Hide my lines</button></section>
+<section class="card"><h3>🧩 Pattern drill — afno sentence banaune</h3><div id="patternBox"></div></section>
 <section class="card"><h3>📖 Reading check</h3><div id="reading"></div></section>
 <section class="card"><h3>🎙️ Speaking</h3><p><b>Prompt:</b> Take a takeout order.</p><p><b>Say all 5 sentences above out loud, record 30–60 seconds.</b></p>
 <button id="rec">🎙️ Record</button><span id="recStatus"></span>
@@ -15,12 +20,15 @@
 <button class="ghost" id="analyse">🔍 Analyse my answers</button>
 <button id="submit">✅ Submit Day 40 to Yuwaraj</button>
 <a href="../index.html#lessons"><button class="ghost">🏠 Back to Hub</button></a>
-<div id="analysis"></div><p id="note"></p>
+<div id="analysis"></div><p id="note"></p><p class="small">Submit garepachi record Yuwaraj ko Sheet ma jancha. Only Yuwaraj sees it. Correct answer opens after submit.</p>
 <p><a href="day-39.html">← Day 39</a> <a href="day-41.html">Day 41 →</a></p></section>
 <script>
 const day=DAYS[39];
 document.getElementById('sents').innerHTML=day.sents.map((s,j)=>
- '<div class="sent"><div class="kr">'+esc(s[0])+'</div><div>'+esc(s[1])+'</div>'+
+ '<div class="sent">'+sentTag(s[0],40)+' <button class="ghost" onclick="toggleBookmark(day.sents['+j+'][0],day.sents['+j+'][1],this)">☆ Save</button>'+
+ '<div class="kr">'+esc(s[0])+'</div><div class="rom">'+esc(romanize(s[0]))+'</div><div>'+esc(s[1])+'</div>'+
+ (nepaliFor(s[1])?'<div class="nep">🇳🇵 '+esc(nepaliFor(s[1]))+'</div>':'')+
+ '<div class="small">Word by word: '+breakdown(s[0])+'</div>'+
  '<button class="ghost" onclick="speakSpeed(day.sents['+j+'][0],0.6)">🐢 Slow</button><button class="ghost" onclick="speak(day.sents['+j+'][0])">🔊 Normal</button><button class="ghost" onclick="speakSpeed(day.sents['+j+'][0],1.25)">⚡ Fast</button>'+
  '<label><input type="checkbox" class="said" style="width:auto"> I said it 10 times</label>'+
  '<input class="write" placeholder="여기에 쓰세요…"><button class="ghost" onclick="checkWrite('+j+',this)">✅ Check answer</button><div class="fb"></div>'+
@@ -28,16 +36,46 @@ document.getElementById('sents').innerHTML=day.sents.map((s,j)=>
  shuffleSeed([[s[1],1],[day.sents[(j+1)%5][1],0],[day.sents[(j+2)%5][1],0]],40*10+j).map(o=>'<button class="ghost" onclick="rel(this,'+(o[1]===1)+','+j+')">'+esc(o[0])+'</button>').join('')+
  '</p></div>').join('');
 function rel(btn,ok,j){btn.insertAdjacentHTML('afterend','<div>'+(ok?'✅ Correct!':'❌ Wrong.')+'<br><b>Reason:</b> <span class="kr">'+esc(day.sents[j][0])+'</span> means: '+esc(day.sents[j][1])+' in polite customer Korean.<br><b>Similar question:</b> Say it out loud, then type it: <span class="kr">'+esc(day.sents[j][0])+'</span></div>')}
-function checkWrite(j,btn){let inp=btn.parentElement.querySelector('.write');let ok=norm(inp.value)===norm(day.sents[j][0]);
+function checkWrite(j,btn){let inp=btn.parentElement.querySelector('.write');let ok=norm(inp.value)===norm(day.sents[j][0]);if(!ok)saveMistake(day.sents[j][0],day.sents[j][1]);
  btn.parentElement.querySelector('.fb').innerHTML='<div>'+(ok?'✅ Correct! Well done.':'❌ Wrong. You wrote: '+esc(inp.value||'(empty)'))+
  '<br><b>Correct answer:</b> <span class="kr">'+esc(day.sents[j][0])+'</span> — '+esc(day.sents[j][1])+
  '<br><b>Reason:</b> Polite customer form; spelling and ending 요/니다/세요 must match.'+
  '<br><b>Similar question:</b> Now write this similar sentence: <span class="kr">'+esc(day.sents[(j+1)%5][0])+'</span> ('+esc(day.sents[(j+1)%5][1])+')</div>'}
-document.getElementById('reading').innerHTML='<p class="kr">'+esc(day.sents[0][0])+' '+esc(day.sents[1][0])+'</p><p><b>Related question:</b> What is the meaning?</p>'+
-[day.sents[0][1]+' / '+day.sents[1][1],day.sents[2][1],day.sents[3][1]].map((o,k)=>'<button class="ghost" onclick="this.insertAdjacentHTML(\'afterend\','+(k===0?"' ✅ Correct!'":"' ❌ Wrong.'")+')">'+esc(o)+'</button>').join('');
+(function(){let a=day.sents[40%5],b=day.sents[(40+2)%5];
+window.readPick=function(btn,ok){btn.insertAdjacentHTML('afterend','<div>'+(ok?'✅ Correct!':'❌ Wrong.')+'<br><b>Correct:</b> '+esc(a[1])+' / '+esc(b[1])+'<br><b>Reason:</b> Check each polite ending.<br><b>Similar question:</b> Read both Korean sentences out loud fast.</div>')};
+let opts=shuffleSeed([[a[1]+' / '+b[1],1],[day.sents[(40+1)%5][1],0],[day.sents[(40+3)%5][1],0]],40*7);
+document.getElementById('reading').innerHTML='<p class="kr">'+esc(a[0])+' '+esc(b[0])+'</p><p><b>Question:</b> What is the meaning?</p>'+
+opts.map(o=>'<button class="ghost" onclick="readPick(this,'+o[1]+')">'+esc(o[0])+'</button>').join('')})();
 document.getElementById('rec').onclick=()=>record(rec,recStatus,speak);
 const modelText=day.sents.map(s=>s[0]).join(' ');
-document.getElementById('model').onclick=()=>{modelBox.innerHTML='<div class="card"><b>Correct speaking answer:</b><p class="kr">'+esc(modelText)+'</p><button onclick="speak(modelText)">🔊 Listen</button><button id="fill">✍️ Write correct speaking answer for me</button></div>';speak(modelText);fill.onclick=()=>speak.value=modelText;};
+document.getElementById('model').onclick=()=>{modelBox.innerHTML='<div class="card"><b>Correct speaking answer:</b><p class="kr">'+esc(modelText)+'</p><button onclick="speak(modelText)">🔊 Listen</button></div>';speak(modelText);};
+(function(){ // review + mission + extra + roleplay + pattern
+ let prev=40>1?DAYS[40-2]:null; window._prev=prev;
+ reviewBox.innerHTML=(prev?'<div class="card"><h3>🔁 Review yesterday (Day '+(40-1)+')</h3>'+prev.sents.slice(0,3).map((x,k)=>'<p><span class="kr">'+esc(x[0])+'</span> — '+esc(x[1])+' <button class="ghost" onclick="speak(window._prev.sents['+k+'][0])">🔊</button></p>').join('')+'</div>':'')
+  +'<div class="card"><h3>❌ Mero galti haru (mistakes to repeat)</h3><div id="mistakeList"></div></div>';
+ try{let m=JSON.parse(localStorage.getItem('sumanMistakes')||'[]');
+  mistakeList.innerHTML=m.length?m.slice(-5).map(x=>'<p><span class="kr">'+esc(x.ko)+'</span> — '+esc(x.en)+'</p>').join(''):'No mistakes saved yet. Wrong answers appear here for tomorrow / 3-day / 7-day review.'}catch(e){}
+ const missions=['Aja 5 customer lai greeting gara: 어서 오세요!','Pasal ma price sodha: 얼마예요?','Boss lai polite sodha: 몇 시까지 일하면 됩니까?','Customer lai water offer gara.','Sathi sanga Korean ma 1 minute kura gara.','Menu ko 5 khana ko naam bhana.','Phone ma reservation jasari bolne practice gara.'];
+ missionBox.innerHTML='<div class="card"><h3>🎯 Aja ko real mission</h3><p>'+missions[40%7]+'</p></div>';
+ let cust=[['물 주세요.','Please give me water.'],['메뉴판 주세요.','Please give me the menu.'],['계산해 주세요.','Please give me the bill.']];
+ let out=[['오늘 날씨가 좋아요.','The weather is nice today.'],['버스 정류장이 어디예요?','Where is the bus stop?'],['병원에 가야 해요.','I need to go to hospital.'],['얼마예요?','How much is this?'],['친구하고 영화를 봐요.','I watch a movie with a friend.'],['내일 계획이 있어요.','I have a plan tomorrow.'],['취미는 음악이에요.','My hobby is music.'],['가족이 네팔에 있어요.','My family is in Nepal.']];
+ let extra=cust.concat([out[40%8],out[(40+3)%8]]); window._extra=extra;
+ extraBox.innerHTML='<h3>➕ Today total 10 sentences: 5 above + 3 customer + 2 outside</h3>'+extra.map((x,k)=>
+  '<div class="sent">'+sentTag(x[0],0)+' <span class="kr">'+esc(x[0])+'</span><div class="rom">'+esc(romanize(x[0]))+'</div><div>'+esc(x[1])+'</div>'+
+  (nepaliFor(x[1])?'<div class="nep">🇳🇵 '+esc(nepaliFor(x[1]))+'</div>':'')+
+  '<button class="ghost" onclick="speakSpeed(window._extra['+k+'][0],0.6)">🐢 Slow</button><button class="ghost" onclick="speak(window._extra['+k+'][0])">🔊 Normal</button><button class="ghost" onclick="speakSpeed(window._extra['+k+'][0],1.25)">⚡ Fast</button></div>').join('');
+ let lines=[['Customer','물 주세요.'],['You',day.sents[0][0]],['Customer','얼마예요?'],['You',day.sents[1][0]],['Customer','감사합니다.'],['You',day.sents[2][0]]];
+ roleplay.innerHTML=lines.map(l=>'<p class="'+(l[0]==='You'?'myline':'')+'"><b>'+l[0]+':</b> <span class="kr">'+esc(l[1])+'</span></p>').join('');
+ playRole.onclick=()=>{let k=0;function nxt(){if(k>=lines.length)return;let u=new SpeechSynthesisUtterance(lines[k][1]);u.lang='ko-KR';u.rate=.85;u.onend=()=>{k++;setTimeout(nxt,400)};speechSynthesis.speak(u)}speechSynthesis.cancel();nxt()};
+ hideRole.onclick=()=>document.querySelectorAll('.myline .kr').forEach(e=>e.style.visibility=e.style.visibility==='hidden'?'':'hidden');
+ window._pat=['커피','메뉴판','물','반찬','영수증'];
+ window.patCheck=function(){patFb.innerHTML=patIn.value.includes('드릴까요')?'✅ Correct pattern! Reason: noun + 드릴까요 = Shall I bring...? Similar: make one with 주세요.':'❌ Try noun + 드릴까요? Correct: 커피 드릴까요? Reason: polite offer. Similar: 물 드릴까요?'};
+ patternBox.innerHTML='<p>Pattern: <span class="kr">물 드릴까요?</span> → change the noun yourself:</p>'+
+  window._pat.map((n,k)=>'<p><span class="kr">'+n+' 드릴까요?</span> <button class="ghost" onclick="speak(window._pat['+k+']+String.fromCharCode(32)+window._patSuffix)">🔊</button></p>').join('')+
+  '<p>Now write your own: <input id="patIn" placeholder="예: 콜라 드릴까요?"><button class="ghost" onclick="patCheck()">✅ Check</button></p><div id="patFb"></div>';
+ window._patSuffix='드릴까요?';
+ try{if(localStorage.getItem('sumanRom')==='0'){romToggle.checked=false;toggleRom(romToggle)}}catch(e){}
+})();
 function analyse(){
  let rows='',good=0;
  document.querySelectorAll('.write').forEach((inp,j)=>{
@@ -46,8 +84,7 @@ function analyse(){
   (ok?'':'<br>Why: polite customer form; check spelling and ending 요/니다/세요.')+
   '<div><b>Related question</b><br>Say it 3 times: <span class="kr">'+esc(day.sents[j][0])+'</span></div></li>';
  });
- analysis.innerHTML='<div class="card"><h3>Analysis: '+good+'/5 writing correct</h3><ul>'+rows+'</ul><p><b>Speaking:</b> '+esc(speak.value||'(empty — record or type)')+'</p><p><b>Suggestion:</b> '+(good===5?'Excellent! Use one sentence at work today.':'Fix wrong sentences, say each 10 times, then submit.')+'</p><button class="ghost" id="fillAll">✍️ Write correct answers for me</button></div>';
- fillAll.onclick=()=>document.querySelectorAll('.write').forEach((inp,j)=>inp.value=day.sents[j][0]);
+ analysis.innerHTML='<div class="card"><h3>Analysis: '+good+'/5 writing correct</h3><ul>'+rows+'</ul><p><b>Speaking:</b> '+esc(speak.value||'(empty — record or type)')+'</p><p><b>Suggestion:</b> '+(good>=4?'✅ Daily test PASS ('+good+'/5, 80%+) — next day open. Use one sentence at work today.':'🔒 Daily test not passed yet ('+good+'/5). Review wrong sentences, say each 10 times, analyse again before next day.')+'</p></div>';
  return good;
 }
 document.getElementById('analyse').onclick=analyse;
@@ -58,4 +95,4 @@ document.getElementById('submit').onclick=function(){
  '\nSaid 10x: '+[...document.querySelectorAll('.said')].filter(x=>x.checked).length+'/5\nSpeaking: '+(speak.value||'(empty)')+'\nWork: '+(work.value||'')+'\nHard: '+(hard.value||'');
  submitRecord('Suman Sapkota — Day 40','Day 40',Math.round(good/5*100)+'%',result,{day:40},this,note);
 };
-</script></main></body></html>
+</script></main><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("../sw.js").catch(()=>{})}</script></body></html>
