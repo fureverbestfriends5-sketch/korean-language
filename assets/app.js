@@ -183,3 +183,20 @@ function hideAnswerSetup(){document.querySelectorAll('.sent').forEach(function(c
  let chk=card.querySelector('button[onclick^="checkWrite"]');if(chk)chk.addEventListener('click',function(){card.classList.remove('answerHidden');card.querySelectorAll('.kr,.rom').forEach(e=>e.style.display='');card.querySelectorAll('.small').forEach(e=>{if(e.textContent.includes('Word by word'))e.style.display=''});btn.textContent='🙈 Hide Korean + roman'});inp.parentNode.insertBefore(btn,inp);inp.parentNode.insertBefore(document.createElement('br'),inp)})}
 document.addEventListener('DOMContentLoaded',function(){setTimeout(hideAnswerSetup,300)});
 setTimeout(hideAnswerSetup,100);setTimeout(hideAnswerSetup,800);setTimeout(hideAnswerSetup,2000);
+// Duolingo-style: XP, hearts, matching, tap-word builder, speaking gate
+function xpAdd(n){try{let x=+localStorage.getItem('sumanXP')||0;x+=n;localStorage.setItem('sumanXP',x);let e=document.getElementById('xpBox');if(e)e.textContent='⭐ XP: '+x+'  ❤️❤️❤️❤️❤️'}catch(e){}}
+function duoSetup(){if(typeof day==='undefined'||!day.sents)return;let host=document.getElementById('sents');if(!host||document.getElementById('duoBox'))return;
+ let box=document.createElement('section');box.className='card';box.id='duoBox';
+ let pairs=day.sents.slice(0,5);let rights=pairs.map((s,i)=>[s[1],i]).sort(()=>Math.random()-.5);
+ box.innerHTML='<h3>🎮 Duolingo-style practice</h3><p id="xpBox">⭐ XP: '+(localStorage.getItem('sumanXP')||0)+'  ❤️❤️❤️❤️❤️</p>'+
+ '<h4>1) Jodi milaune — Korean tap, ani meaning tap</h4><div id="matchL">'+pairs.map((s,i)=>'<button class="ghost matchK" data-i="'+i+'">'+esc(s[0])+'</button>').join(' ')+'</div><div id="matchR">'+rights.map(r=>'<button class="ghost matchE" data-i="'+r[1]+'">'+esc(r[0])+'</button>').join(' ')+'</div><p id="matchFb"></p>'+
+ '<h4>2) Shabda tap garera sentence banaune</h4><p class="small">Meaning: '+esc(pairs[0][1])+'</p><div id="tapOut" style="min-height:28px;border:1px dashed #888;padding:6px"></div><div id="tapWords">'+pairs[0][0].split(/\s+/).sort(()=>Math.random()-.5).map(w=>'<button class="ghost tapW">'+esc(w)+'</button>').join(' ')+'</div><button class="ghost" id="tapCheck">✅ Check sentence</button> <button class="ghost" id="tapClear">Clear</button><p id="tapFb"></p>';
+ host.parentNode.insertBefore(box,host.nextSibling);
+ let sel=null;box.querySelectorAll('.matchK').forEach(b=>b.onclick=()=>{sel=b;box.querySelectorAll('.matchK').forEach(x=>x.style.outline='');b.style.outline='3px solid green'});
+ box.querySelectorAll('.matchE').forEach(b=>b.onclick=()=>{let fb=document.getElementById('matchFb');if(!sel){fb.textContent='Pahila Korean tap gara.';return}
+  if(sel.dataset.i===b.dataset.i){fb.textContent='✅ Correct jodi! +10 XP';xpAdd(10);sel.disabled=b.disabled=true;sel=null}else{fb.textContent='❌ Milena, feri try gara.'}});
+ let out=[];box.querySelectorAll('.tapW').forEach(b=>b.onclick=()=>{out.push(b.textContent);b.disabled=true;document.getElementById('tapOut').textContent=out.join(' ')});
+ document.getElementById('tapClear').onclick=()=>{out=[];document.getElementById('tapOut').textContent='';box.querySelectorAll('.tapW').forEach(b=>b.disabled=false)};
+ document.getElementById('tapCheck').onclick=()=>{let ok=out.join(' ')===pairs[0][0];document.getElementById('tapFb').textContent=ok?'✅ Sentence milyo! +10 XP':'❌ Milena. Sahi: '+pairs[0][0];if(ok)xpAdd(10)};
+ let sub=document.getElementById('submit');if(sub)sub.addEventListener('click',function(e){let sp=document.getElementById('speak');if(sp&&!sp.value.trim()){e.stopImmediatePropagation();e.preventDefault();alert('🎙️ Speaking empty chha. Pahila record gara / boleko lekha, ani matra submit huncha. Day pass garna speaking chahinchha.')}},true);}
+document.addEventListener('DOMContentLoaded',function(){setTimeout(duoSetup,500)});
