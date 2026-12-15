@@ -5,4 +5,8 @@
 <main><section class="card"><h2>📈 My progress</h2><div id="prog"></div>
 <p>Records also submit directly to Yuwaraj. Keep daily streak: one Day lesson every day, Weekly Test after each week.</p></section>
 <script>let done=[];try{done=JSON.parse(localStorage.getItem('sumanDone')||'[]')}catch(e){}
-prog.innerHTML='<p><b>Completed on this phone:</b> '+(done.length?esc(done.join(', ')):'none yet — start Day 1 today')+'</p>';</script></main></body></html>
+let pr={};try{pr=JSON.parse(localStorage.getItem('sumanProgress')||'{}')}catch(e){}
+let dayDone=Object.keys(pr).filter(k=>k.includes('Day ')).length;
+let testDone=Object.keys(pr).filter(k=>k.includes('Test')).length;
+let studyDays=[];try{studyDays=JSON.parse(localStorage.getItem('sumanDays')||'[]')}catch(e){}
+prog.innerHTML='<p><b>Lessons:</b> '+dayDone+'/56 complete</p><p><b>Weekly tests:</b> '+testDone+'/8</p><p><b>Study days / streak base:</b> '+studyDays.length+' day(s)</p><p><b>Scores:</b> '+esc(Object.entries(pr).map(([k,v])=>k+': '+v.score).join(', ')||'none yet')+'</p>';</script></main></body></html>
