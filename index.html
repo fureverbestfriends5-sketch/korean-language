@@ -266,13 +266,13 @@
   <div class="glyphs" aria-hidden="true">한글</div>
   <div class="hero-inner">
     <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-    <h1><span class="kr">안녕하세요</span>, Suman!<br>Your Korean Level Test</h1>
-    <p>This test checks your real Korean — listening, speaking, reading, writing, and restaurant serving Korean. Your answers will make your vacation study roadmap, so you can start serving work next semester with confidence.</p>
+    <h1><span class="kr">안녕하세요</span>, Suman!<br>Your Korean Hub</h1>
+    <p>One place for your Korean: Day 1 lesson, level test, and your cooking-to-serving roadmap. Finish Day 1 and submit — your record goes directly to Yuwaraj.</p>
     <div class="meta">
-      <span>⏱ About 20 minutes</span>
+      <span>🏠 Korean Hub</span>
       <span>🎧 Listening included</span>
       <span>🎤 Speaking included</span>
-      <span>🗺 Roadmap at the end</span>
+      <span>🗺 Roadmap &amp; timeline</span>
     </div>
   </div>
 </header>
@@ -393,11 +393,14 @@ var state = {
   servingWrite: "",
   plays: [0,0,0,0,0],
   speak: { t1:"", t2:"", fluency:"", english:"", confidence:"" },
+  currentDay:1, lessons:{},
   finished: false
 };
 
 var STEPS = [
-  { id:"start",     name:"Start",            short:"Start" },
+  { id:"hub",       name:"Korean Hub",       short:"Hub" },
+  { id:"lesson",    name:"Daily Lesson",     short:"Lesson" },
+  { id:"start",     name:"Level Test Start", short:"Test" },
   { id:"hangul",    name:"Hangul & Words",   short:"Hangul" },
   { id:"vocab",     name:"Vocabulary",       short:"Words" },
   { id:"grammar",   name:"Grammar",          short:"Grammar" },
@@ -457,21 +460,227 @@ function answeredIn(section, list){
 /* ============================== STEP VIEWS ============================== */
 var VIEWS = {};
 
-function day1HTML(){
-  return '<div class="phase"><div class="phase-head"><span class="when">Day 1</span><h3>Start speaking today 🎤</h3></div>'+
-  '<p><b>Goal today:</b> say sentences out loud, do not only read silently. Total about 2 hours, with breaks.</p>'+
-  '<ul>'+
-  '<li><b>30 min — 4 sentences:</b> say each one 10 times, then type it with the Korean keyboard.<br>'+
-  '<span class="kr">물 주세요.</span> Please give me water. · <span class="kr">얼마예요?</span> How much is this?<br>'+
-  '<span class="kr">저는 학생이에요.</span> I am a student. · <span class="kr">이해 못 해요. 천천히 말해 주세요.</span> I don\'t understand. Please speak slowly.</li>'+
-  '<li><b>30 min — First 5 serving sentences:</b> <span class="kr">어서 오세요!</span> Welcome! · <span class="kr">몇 분이세요?</span> How many people? · '+
-  '<span class="kr">메뉴판 여기 있습니다.</span> Here is the menu. · <span class="kr">주문하시겠어요?</span> Would you like to order? · '+
-  '<span class="kr">조금만 기다려 주세요.</span> Please wait a moment.</li>'+
-  '<li><b>30 min — Self-introduction:</b> practice and record 30 seconds in Korean.<br>'+
-  '<span class="kr">안녕하세요. 저는 수만 사포타입니다. 네팔에서 왔어요. 가천대학교에서 컴퓨터공학을 공부해요. 지금 식당 주방에서 일해요. 서빙도 배우고 싶어요. 감사합니다.</span></li>'+
-  '<li><b>20 min — At work:</b> use one sentence for real today — greet a coworker or customer in Korean.</li>'+
-  '<li><b>10 min — Review:</b> say all 9 sentences once without looking. Send your recording to Yuwaraj.</li>'+
-  '</ul></div>';
+var DAY1_WRITE=[
+ ["물 주세요.","Please give me water.","물"],
+ ["얼마예요?","How much is this?","얼마"],
+ ["저는 학생이에요.","I am a student.","학생"],
+ ["이해 못 해요. 천천히 말해 주세요.","I don't understand. Please speak slowly.","천천히"]
+];
+var DAY1_SERVING=[
+ ["어서 오세요!","Welcome!","어서"],
+ ["몇 분이세요?","How many people?","몇 분"],
+ ["메뉴판 여기 있습니다.","Here is the menu.","메뉴판"],
+ ["주문하시겠어요?","Would you like to order?","주문"],
+ ["조금만 기다려 주세요.","Please wait a moment.","기다려"]
+];
+var DAY1_INTRO="안녕하세요. 저는 수만 사포타입니다. 네팔에서 왔어요. 가천대학교에서 컴퓨터공학을 공부해요. 지금 식당 주방에서 일해요. 서빙도 배우고 싶어요. 감사합니다.";
+
+var DAYS=[{"week": 1, "theme": "Week 1 — Speak what you know", "title": "Start speaking + self-introduction", "prompt": "Introduce yourself for 30 seconds.", "sents": [["물 주세요.", "Please give me water."], ["얼마예요?", "How much is this?"], ["저는 학생이에요.", "I am a student."], ["이해 못 해요. 천천히 말해 주세요.", "I don't understand. Please speak slowly."], ["어서 오세요!", "Welcome!"]]}, {"week": 1, "theme": "Week 1 — Speak what you know", "title": "Numbers and prices", "prompt": "Say prices: 5,000원, 12,000원, 25,500원.", "sents": [["오천 원입니다.", "It is 5,000 won."], ["만 이천 원이에요.", "It is 12,000 won."], ["두 개 주세요.", "Please give me two."], ["한 명이에요.", "One person."], ["네 분이세요?", "Four people?"]]}, {"week": 1, "theme": "Week 1 — Speak what you know", "title": "Time and days", "prompt": "Say your work schedule this week.", "sents": [["몇 시예요?", "What time is it?"], ["오후 다섯 시에 출근해요.", "I start work at 5 p.m."], ["오늘은 화요일이에요.", "Today is Tuesday."], ["내일 쉬어요.", "I am off tomorrow."], ["주말에 일해요.", "I work on weekends."]]}, {"week": 1, "theme": "Week 1 — Speak what you know", "title": "Food words", "prompt": "Name 10 foods you cook at work.", "sents": [["이건 매워요.", "This is spicy."], ["짜요.", "It is salty."], ["달아요.", "It is sweet."], ["뜨거워요. 조심하세요.", "It is hot. Be careful."], ["맛있어요.", "It is delicious."]]}, {"week": 1, "theme": "Week 1 — Speak what you know", "title": "Please / thank you / sorry", "prompt": "Say polite sentences to a customer.", "sents": [["감사합니다.", "Thank you."], ["죄송합니다.", "I am sorry."], ["잠시만 기다려 주세요.", "Please wait a moment."], ["괜찮으세요?", "Are you okay?"], ["도와드릴까요?", "Shall I help you?"]]}, {"week": 1, "theme": "Week 1 — Speak what you know", "title": "My day in Korean", "prompt": "Talk about yesterday for 1 minute.", "sents": [["어제 일했어요.", "I worked yesterday."], ["오늘 공부해요.", "I study today."], ["내일 학교에 가요.", "I go to university tomorrow."], ["집에서 쉬었어요.", "I rested at home."], ["친구하고 밥을 먹었어요.", "I ate with a friend."]]}, {"week": 1, "theme": "Week 1 — Speak what you know", "title": "Week 1 review role-play", "prompt": "Greet, seat and give the menu.", "sents": [["어서 오세요!", "Welcome!"], ["몇 분이세요?", "How many people?"], ["이쪽으로 앉으세요.", "Please sit this way."], ["메뉴판 여기 있습니다.", "Here is the menu."], ["물 가져다드리겠습니다.", "I will bring water."]]}, {"week": 2, "theme": "Week 2 — Greeting and seating", "title": "Greeting customers", "prompt": "Greet 3 different customer groups.", "sents": [["어서 오세요!", "Welcome!"], ["안녕하세요.", "Hello."], ["예약하셨어요?", "Do you have a reservation?"], ["몇 분이세요?", "How many people?"], ["이쪽입니다.", "This way."]]}, {"week": 2, "theme": "Week 2 — Greeting and seating", "title": "Seating and tables", "prompt": "Seat a family of four.", "sents": [["이 자리 괜찮으세요?", "Is this seat okay?"], ["창가 자리도 있어요.", "There is also a window seat."], ["여기 앉으세요.", "Please sit here."], ["의자 하나 더 가져다드릴까요?", "Shall I bring one more chair?"], ["아기 의자 필요하세요?", "Do you need a baby chair?"]]}, {"week": 2, "theme": "Week 2 — Greeting and seating", "title": "Waiting customers", "prompt": "Tell customers the waiting time.", "sents": [["죄송합니다. 자리가 없어요.", "Sorry, there are no seats."], ["십 분 정도 기다려 주세요.", "Please wait about 10 minutes."], ["이름을 적어 주세요.", "Please write your name."], ["순서대로 안내해 드리겠습니다.", "I will seat you in order."], ["조금만 기다려 주세요.", "Please wait a little."]]}, {"week": 2, "theme": "Week 2 — Greeting and seating", "title": "Menu and water", "prompt": "Give menu and water, ask about drinks.", "sents": [["메뉴판 여기 있습니다.", "Here is the menu."], ["물 여기 있습니다.", "Here is water."], ["음료 먼저 드릴까요?", "Shall I bring drinks first?"], ["추천 메뉴는 이거예요.", "This is the recommended menu."], ["천천히 보세요.", "Please look slowly."]]}, {"week": 2, "theme": "Week 2 — Greeting and seating", "title": "Polite questions", "prompt": "Ask polite questions with -세요.", "sents": [["주문하시겠어요?", "Would you like to order?"], ["뭐 드릴까요?", "What shall I bring you?"], ["더 필요하신 거 있으세요?", "Do you need anything else?"], ["괜찮으세요?", "Is everything okay?"], ["계산해 드릴까요?", "Shall I bring the bill?"]]}, {"week": 2, "theme": "Week 2 — Greeting and seating", "title": "Boss and coworkers", "prompt": "Talk to your boss politely.", "sents": [["사장님, 안녕하세요.", "Hello, boss."], ["오늘 몇 시까지 일해요?", "Until what time do I work today?"], ["이거 어떻게 해요?", "How do I do this?"], ["알겠습니다.", "I understand."], ["수고하셨습니다.", "Good work today."]]}, {"week": 2, "theme": "Week 2 — Greeting and seating", "title": "Week 2 role-play", "prompt": "Full greeting to seating role-play.", "sents": [["어서 오세요! 몇 분이세요?", "Welcome! How many people?"], ["예약하셨어요?", "Do you have a reservation?"], ["이쪽으로 앉으세요.", "Please sit this way."], ["메뉴판 여기 있습니다.", "Here is the menu."], ["주문하실 때 불러 주세요.", "Please call me when you order."]]}, {"week": 3, "theme": "Week 3 — Taking orders", "title": "Taking the order", "prompt": "Take an order for two people.", "sents": [["주문하시겠어요?", "Would you like to order?"], ["뭐 드릴까요?", "What would you like?"], ["이걸로 하시겠어요?", "Will you have this?"], ["몇 개 드릴까요?", "How many shall I bring?"], ["네, 알겠습니다.", "Yes, understood."]]}, {"week": 3, "theme": "Week 3 — Taking orders", "title": "Spicy or not spicy", "prompt": "Ask about spice level.", "sents": [["맵게 해 드릴까요?", "Shall I make it spicy?"], ["맵지 않게 해 드릴까요?", "Shall I make it not spicy?"], ["조금만 맵게 해 주세요.", "Please make it a little spicy."], ["아주 맵게 해 주세요.", "Please make it very spicy."], ["고추 빼 주세요.", "Please remove the chili."]]}, {"week": 3, "theme": "Week 3 — Taking orders", "title": "Allergies and ingredients", "prompt": "Ask and answer about allergies.", "sents": [["알레르기 있으세요?", "Do you have an allergy?"], ["땅콩 들어가요?", "Does it contain peanuts?"], ["돼지고기 안 먹어요.", "I don't eat pork."], ["해산물 빼 주세요.", "Please remove seafood."], ["재료 확인해 드리겠습니다.", "I will check the ingredients."]]}, {"week": 3, "theme": "Week 3 — Taking orders", "title": "Drinks and extras", "prompt": "Offer drinks and extra side dishes.", "sents": [["음료는 뭐 드릴까요?", "What drink shall I bring?"], ["콜라 하나 주세요.", "One cola, please."], ["반찬 더 드릴까요?", "Shall I bring more side dishes?"], ["밥 하나 추가해 주세요.", "Please add one rice."], ["물 더 가져다드리겠습니다.", "I will bring more water."]]}, {"week": 3, "theme": "Week 3 — Taking orders", "title": "Confirming the order", "prompt": "Repeat and confirm an order.", "sents": [["주문 확인해 드리겠습니다.", "Let me confirm your order."], ["김치찌개 하나, 밥 두 개 맞으세요?", "One kimchi stew and two rice, correct?"], ["조금만 기다려 주세요.", "Please wait a moment."], ["바로 준비해 드리겠습니다.", "I will prepare it right away."], ["다른 거 필요하세요?", "Do you need anything else?"]]}, {"week": 3, "theme": "Week 3 — Taking orders", "title": "Sold out and recommendations", "prompt": "Explain sold out, recommend another dish.", "sents": [["죄송합니다. 오늘은 다 팔렸어요.", "Sorry, it is sold out today."], ["이 메뉴는 어때세요?", "How about this menu?"], ["인기 메뉴예요.", "It is a popular menu."], ["내일 다시 있어요.", "It will be available tomorrow."], ["다른 메뉴 추천해 드릴까요?", "Shall I recommend another menu?"]]}, {"week": 3, "theme": "Week 3 — Taking orders", "title": "Week 3 role-play", "prompt": "Take a full order with spice and allergy.", "sents": [["주문하시겠어요?", "Would you like to order?"], ["맵지 않게 해 드릴까요?", "Not spicy?"], ["알레르기 있으세요?", "Any allergy?"], ["주문 확인해 드리겠습니다.", "Let me confirm."], ["조금만 기다려 주세요.", "Please wait."]]}, {"week": 4, "theme": "Week 4 — Serving and checking", "title": "Bringing food", "prompt": "Serve food politely.", "sents": [["주문하신 음식 나왔습니다.", "Your food is here."], ["맛있게 드세요!", "Enjoy your meal!"], ["뜨거우니까 조심하세요.", "It is hot, be careful."], ["여기 놓아 드리겠습니다.", "I will put it here."], ["더 필요하신 거 있으세요?", "Anything else you need?"]]}, {"week": 4, "theme": "Week 4 — Serving and checking", "title": "Checking on customers", "prompt": "Check if everything is okay.", "sents": [["음식 괜찮으세요?", "Is the food okay?"], ["맛은 어떠세요?", "How is the taste?"], ["불편한 거 있으세요?", "Is anything uncomfortable?"], ["물 더 드릴까요?", "More water?"], ["필요하시면 불러 주세요.", "Please call me if you need anything."]]}, {"week": 4, "theme": "Week 4 — Serving and checking", "title": "Extra requests", "prompt": "Handle extra requests.", "sents": [["수저 하나 더 주세요.", "One more spoon and chopsticks, please."], ["휴지 주세요.", "Please give me tissues."], ["앞치마 드릴까요?", "Shall I bring an apron?"], ["포장해 주세요.", "Please pack it to go."], ["바로 가져다드리겠습니다.", "I will bring it right away."]]}, {"week": 4, "theme": "Week 4 — Serving and checking", "title": "Kitchen communication", "prompt": "Talk with the kitchen.", "sents": [["주문 들어갔어요.", "The order is in."], ["몇 분 걸려요?", "How many minutes will it take?"], ["이거 맵지 않게 해 주세요.", "Please make this not spicy."], ["음식 나왔어요?", "Is the food ready?"], ["테이블 삼 번 음식이에요.", "This is table 3's food."]]}, {"week": 4, "theme": "Week 4 — Serving and checking", "title": "Busy restaurant speed", "prompt": "Speak fast and short in a busy time.", "sents": [["네, 바로요!", "Yes, right away!"], ["잠시만요!", "One moment!"], ["지금 갑니다!", "Coming now!"], ["확인했습니다!", "Confirmed!"], ["조금만 기다려 주세요!", "Please wait a little!"]]}, {"week": 4, "theme": "Week 4 — Serving and checking", "title": "Cleaning and closing help", "prompt": "Ask about cleaning and closing.", "sents": [["테이블 정리할까요?", "Shall I clean the table?"], ["설거지 도와드릴까요?", "Shall I help with dishes?"], ["마감 준비해요.", "We prepare to close."], ["쓰레기 버릴까요?", "Shall I throw the trash?"], ["수고하셨습니다.", "Good work."]]}, {"week": 4, "theme": "Week 4 — Serving and checking", "title": "Week 4 role-play", "prompt": "Serve, check, and handle a request.", "sents": [["주문하신 음식 나왔습니다.", "Your food is here."], ["맛있게 드세요!", "Enjoy!"], ["음식 괜찮으세요?", "Is the food okay?"], ["반찬 더 드릴까요?", "More side dishes?"], ["필요하시면 불러 주세요.", "Call me if needed."]]}, {"week": 5, "theme": "Week 5 — Problems and complaints", "title": "Wrong order", "prompt": "Handle a wrong order.", "sents": [["죄송합니다. 제가 확인해 드리겠습니다.", "Sorry. I will check."], ["주문이 잘못 나왔어요.", "The order came out wrong."], ["바로 바꿔 드리겠습니다.", "I will change it right away."], ["조금만 기다려 주세요.", "Please wait a moment."], ["정말 죄송합니다.", "I am really sorry."]]}, {"week": 5, "theme": "Week 5 — Problems and complaints", "title": "Slow food / waiting", "prompt": "Explain waiting time.", "sents": [["죄송합니다. 조금 늦어지고 있어요.", "Sorry, it is a little delayed."], ["오 분만 더 기다려 주세요.", "Please wait 5 more minutes."], ["지금 만들고 있어요.", "It is being made now."], ["주방에 확인해 드리겠습니다.", "I will check with the kitchen."], ["기다려 주셔서 감사합니다.", "Thank you for waiting."]]}, {"week": 5, "theme": "Week 5 — Problems and complaints", "title": "Taste complaints", "prompt": "Handle taste complaints calmly.", "sents": [["죄송합니다. 맛이 어떠셨어요?", "Sorry. How was the taste?"], ["너무 짜요.", "It is too salty."], ["다시 만들어 드릴까요?", "Shall I remake it?"], ["사장님께 말씀드리겠습니다.", "I will tell the boss."], ["불편을 드려 죄송합니다.", "Sorry for the inconvenience."]]}, {"week": 5, "theme": "Week 5 — Problems and complaints", "title": "Broken / spilled things", "prompt": "Handle spills and breakage.", "sents": [["괜찮으세요? 다치셨어요?", "Are you okay? Are you hurt?"], ["제가 치워 드리겠습니다.", "I will clean it up."], ["조심하세요.", "Please be careful."], ["새로 가져다드리겠습니다.", "I will bring a new one."], ["죄송합니다.", "I am sorry."]]}, {"week": 5, "theme": "Week 5 — Problems and complaints", "title": "Angry customer", "prompt": "Stay polite with an angry customer.", "sents": [["죄송합니다. 바로 해결해 드리겠습니다.", "Sorry. I will solve it right away."], ["잠시만 기다려 주세요.", "Please wait a moment."], ["사장님 불러 드리겠습니다.", "I will call the boss."], ["이해해 주셔서 감사합니다.", "Thank you for understanding."], ["다시 한번 죄송합니다.", "Sorry once again."]]}, {"week": 5, "theme": "Week 5 — Problems and complaints", "title": "Refund and discount", "prompt": "Talk about refund politely.", "sents": [["환불해 드리겠습니다.", "I will refund you."], ["계산 다시 확인해 드리겠습니다.", "I will check the bill again."], ["카드 취소해 드릴까요?", "Shall I cancel the card payment?"], ["영수증 있으세요?", "Do you have the receipt?"], ["죄송합니다.", "I am sorry."]]}, {"week": 5, "theme": "Week 5 — Problems and complaints", "title": "Week 5 role-play", "prompt": "Handle a complaint from start to finish.", "sents": [["죄송합니다. 확인해 드리겠습니다.", "Sorry, I will check."], ["바로 바꿔 드리겠습니다.", "I will change it now."], ["조금만 기다려 주세요.", "Please wait."], ["불편을 드려 죄송합니다.", "Sorry for the inconvenience."], ["맛있게 드세요.", "Enjoy your meal."]]}, {"week": 6, "theme": "Week 6 — Payment, phone and reservations", "title": "Payment basics", "prompt": "Handle card and cash payment.", "sents": [["계산해 드릴까요?", "Shall I bring the bill?"], ["카드세요, 현금이세요?", "Card or cash?"], ["총 만 오천 원입니다.", "Total is 15,000 won."], ["영수증 드릴까요?", "Do you want the receipt?"], ["감사합니다. 또 오세요!", "Thank you. Come again!"]]}, {"week": 6, "theme": "Week 6 — Payment, phone and reservations", "title": "Split payment and change", "prompt": "Handle split bills and change.", "sents": [["따로 계산하시겠어요?", "Will you pay separately?"], ["거스름돈 여기 있습니다.", "Here is your change."], ["카드 두 개로 나눠 드릴까요?", "Shall I split into two cards?"], ["현금영수증 필요하세요?", "Do you need a cash receipt?"], ["확인해 보세요.", "Please check."]]}, {"week": 6, "theme": "Week 6 — Payment, phone and reservations", "title": "Phone greeting", "prompt": "Answer the restaurant phone.", "sents": [["안녕하세요. 식당입니다.", "Hello, this is the restaurant."], ["무엇을 도와드릴까요?", "How can I help you?"], ["잠시만 기다려 주세요.", "Please wait a moment."], ["다시 한번 말씀해 주세요.", "Please say it again."], ["천천히 말씀해 주세요.", "Please speak slowly."]]}, {"week": 6, "theme": "Week 6 — Payment, phone and reservations", "title": "Reservations", "prompt": "Take a reservation.", "sents": [["예약하시겠어요?", "Would you like a reservation?"], ["몇 분이세요?", "How many people?"], ["몇 시에 오세요?", "What time will you come?"], ["이름하고 전화번호 알려 주세요.", "Please tell me your name and phone number."], ["예약 완료됐습니다.", "Your reservation is complete."]]}, {"week": 6, "theme": "Week 6 — Payment, phone and reservations", "title": "Takeout orders", "prompt": "Take a takeout order.", "sents": [["포장하시겠어요?", "Is it to go?"], ["몇 분 걸려요?", "How many minutes will it take?"], ["십 분 후에 오세요.", "Please come in 10 minutes."], ["여기서 드시겠어요, 포장이세요?", "Eat here or takeout?"], ["포장 완료됐습니다.", "Your takeout is ready."]]}, {"week": 6, "theme": "Week 6 — Payment, phone and reservations", "title": "Delivery apps basics", "prompt": "Talk about delivery orders.", "sents": [["배달 주문 들어왔어요.", "A delivery order came in."], ["주소 확인해 주세요.", "Please check the address."], ["라이더님 오셨어요.", "The rider is here."], ["주문 번호 확인해 주세요.", "Please check the order number."], ["포장 다 됐어요.", "Packing is done."]]}, {"week": 6, "theme": "Week 6 — Payment, phone and reservations", "title": "Week 6 role-play", "prompt": "Payment + phone reservation role-play.", "sents": [["계산해 드릴까요?", "Shall I bring the bill?"], ["카드세요, 현금이세요?", "Card or cash?"], ["안녕하세요. 식당입니다.", "Hello, restaurant."], ["몇 분, 몇 시 예약이세요?", "How many people, what time?"], ["감사합니다. 또 오세요!", "Thank you, come again!"]]}, {"week": 7, "theme": "Week 7 — Boss, kitchen and fast listening", "title": "Boss instructions", "prompt": "Understand and answer boss instructions.", "sents": [["네, 알겠습니다.", "Yes, understood."], ["지금 바로 하겠습니다.", "I will do it right now."], ["다 했어요.", "I finished it."], ["이거 어디에 놓아요?", "Where do I put this?"], ["확인해 주세요.", "Please check."]]}, {"week": 7, "theme": "Week 7 — Boss, kitchen and fast listening", "title": "Schedule and pay talk", "prompt": "Talk about schedule and pay.", "sents": [["이번 주 스케줄 알려 주세요.", "Please tell me this week's schedule."], ["토요일에 일할 수 있어요.", "I can work on Saturday."], ["시험 때문에 쉬고 싶어요.", "I want to rest because of exams."], ["월급은 언제 받아요?", "When do I receive pay?"], ["시간 바꿀 수 있어요?", "Can I change my time?"]]}, {"week": 7, "theme": "Week 7 — Boss, kitchen and fast listening", "title": "Asking for serving role", "prompt": "Ask your boss about serving work.", "sents": [["사장님, 서빙도 배우고 싶어요.", "Boss, I want to learn serving too."], ["한국어 열심히 공부하고 있어요.", "I am studying Korean hard."], ["조금씩 서빙 도와드려도 돼요?", "Can I help with serving little by little?"], ["손님 응대 연습하고 싶어요.", "I want to practice serving customers."], ["기회 주시면 감사하겠습니다.", "I would be grateful for a chance."]]}, {"week": 7, "theme": "Week 7 — Boss, kitchen and fast listening", "title": "Fast customer listening", "prompt": "Repeat fast sentences slowly.", "sents": [["천천히 말씀해 주세요.", "Please speak slowly."], ["다시 한번 말씀해 주세요.", "Please say it again."], ["잘 못 들었어요.", "I didn't hear well."], ["이해 못 해요.", "I don't understand."], ["잠시만요, 확인해 드리겠습니다.", "One moment, I will check."]]}, {"week": 7, "theme": "Week 7 — Boss, kitchen and fast listening", "title": "Overall conversation 1", "prompt": "Talk about your university life.", "sents": [["가천대학교에서 공부해요.", "I study at Gachon University."], ["컴퓨터공학 전공이에요.", "My major is computer engineering."], ["수업이 재미있어요.", "Classes are interesting."], ["시험 기간에는 바빠요.", "I am busy during exams."], ["한국 생활이 좋아요.", "I like life in Korea."]]}, {"week": 7, "theme": "Week 7 — Boss, kitchen and fast listening", "title": "Overall conversation 2", "prompt": "Talk about plans and opinions.", "sents": [["내년에 서빙 일을 하고 싶어요.", "I want to do serving work next year."], ["한국어를 잘하고 싶어요.", "I want to speak Korean well."], ["제 생각에는 연습이 중요해요.", "I think practice is important."], ["주말에 친구를 만나요.", "I meet friends on weekends."], ["네팔 음식이 그리워요.", "I miss Nepali food."]]}, {"week": 7, "theme": "Week 7 — Boss, kitchen and fast listening", "title": "Week 7 role-play", "prompt": "Boss talk + fast customer role-play.", "sents": [["사장님, 서빙 배우고 싶어요.", "Boss, I want to learn serving."], ["네, 알겠습니다.", "Yes, understood."], ["천천히 말씀해 주세요.", "Please speak slowly."], ["확인해 드리겠습니다.", "I will check."], ["감사합니다.", "Thank you."]]}, {"week": 8, "theme": "Week 8 — Full shift and job-ready", "title": "Full shift 1: greeting to order", "prompt": "Role-play greeting to order without stopping.", "sents": [["어서 오세요! 몇 분이세요?", "Welcome! How many?"], ["이쪽으로 앉으세요.", "Sit this way."], ["메뉴판 여기 있습니다.", "Here is the menu."], ["주문하시겠어요?", "Would you like to order?"], ["맵지 않게 해 드릴까요?", "Not spicy?"]]}, {"week": 8, "theme": "Week 8 — Full shift and job-ready", "title": "Full shift 2: serving to payment", "prompt": "Role-play serving to payment.", "sents": [["주문하신 음식 나왔습니다.", "Your food is here."], ["맛있게 드세요!", "Enjoy!"], ["더 필요하신 거 있으세요?", "Anything else?"], ["계산해 드릴까요?", "Shall I bring the bill?"], ["감사합니다. 또 오세요!", "Thank you, come again!"]]}, {"week": 8, "theme": "Week 8 — Full shift and job-ready", "title": "Hard customers drill", "prompt": "Handle 3 hard situations.", "sents": [["죄송합니다. 확인해 드리겠습니다.", "Sorry, I will check."], ["바로 바꿔 드리겠습니다.", "I will change it now."], ["조금만 기다려 주세요.", "Please wait."], ["사장님 불러 드리겠습니다.", "I will call the boss."], ["불편을 드려 죄송합니다.", "Sorry for the inconvenience."]]}, {"week": 8, "theme": "Week 8 — Full shift and job-ready", "title": "Job introduction", "prompt": "Introduce yourself for a serving job.", "sents": [["안녕하세요. 수만 사포타입니다.", "Hello, I am Suman Sapkota."], ["네팔에서 왔어요.", "I came from Nepal."], ["가천대학교 학생이에요.", "I am a Gachon University student."], ["지금 식당 주방에서 일해요.", "I work in a restaurant kitchen now."], ["서빙 일을 하고 싶어요.", "I want to do serving work."]]}, {"week": 8, "theme": "Week 8 — Full shift and job-ready", "title": "Interview questions", "prompt": "Answer interview questions.", "sents": [["주말에 일할 수 있어요.", "I can work weekends."], ["오후 시간 괜찮아요.", "Afternoon time is okay."], ["한국어 공부하고 있어요.", "I am studying Korean."], ["열심히 하겠습니다.", "I will work hard."], ["언제부터 일할 수 있어요?", "From when can I work?"]]}, {"week": 8, "theme": "Week 8 — Full shift and job-ready", "title": "Final review: all serving", "prompt": "Say all core serving sentences from memory.", "sents": [["어서 오세요!", "Welcome!"], ["주문하시겠어요?", "Would you like to order?"], ["잠시만 기다려 주세요.", "Please wait."], ["맛있게 드세요!", "Enjoy!"], ["감사합니다. 또 오세요!", "Thank you, come again!"]]}, {"week": 8, "theme": "Week 8 — Full shift and job-ready", "title": "Day 56 — Final test and celebration", "prompt": "Final self-introduction + full serving role-play. Then retake the Level Test.", "sents": [["안녕하세요. 저는 수만 사포타입니다.", "Hello, I am Suman Sapkota."], ["서빙할 수 있어요.", "I can do serving."], ["한국어로 손님을 응대할 수 있어요.", "I can serve customers in Korean."], ["열심히 공부했어요.", "I studied hard."], ["감사합니다!", "Thank you!"]]}];
+function timelineHTML(){
+  return '<div class="phase"><div class="phase-head"><span class="when">Your timeline</span><h3>From cooking to serving 🍳 → 🍽️</h3></div>'+
+  '<ul><li><b>4–6 weeks:</b> serving basics ready.</li>'+
+  '<li><b>About 2 months:</b> confident serving.</li>'+
+  '<li><b>5–7 months:</b> overall medium speaking (early TOPIK 3).</li></ul>'+
+  '<p><b>Study split:</b> 70% restaurant Korean + 30% overall Korean. Speak at work every shift.</p></div>';
+}
+
+VIEWS.hub=function(){
+  return '<section class="card"><h2>Suman Korean Hub <span class="kr">홈</span></h2>'+
+  '<p class="lede">Choose what to do today. <b>Day 1 first.</b> When you finish Day 1 and submit, your record goes directly to Yuwaraj.</p>'+
+  '<div class="q"><div class="q-num">Start here</div><p class="q-text">🎤 <b>Day 1 Lesson</b> — listen, speak, type, record your self-introduction, submit to Yuwaraj.</p>'+
+  '<button type="button" class="primary-btn" data-gostep="1">Start Day 1 →</button></div>'+
+  '<div class="q"><div class="q-num">Check level</div><p class="q-text">📝 <b>Level Test</b> — listening, speaking, reading, writing and serving Korean.</p>'+
+  '<button type="button" class="ghost-btn" data-gostep="2">Open Level Test</button></div>'+
+  '<div class="phase"><div class="phase-head"><span class="when">56 days</span><h3>All daily lessons — Day 1 to Day 56</h3></div>'+
+  '<p>8 weeks: speak basics → greeting/seating → orders → serving → problems → payment/phone → boss/fast listening → full shift. Every day: listen, say 10 times, type, record speaking, use at work, submit record to Yuwaraj.</p>'+
+  DAYS.map(function(d,i){
+    var head=(i%7===0)?'<p><b>'+esc(d.theme)+'</b></p>':'';
+    return head+'<button type="button" class="ghost-btn" data-day="'+(i+1)+'" style="margin:4px">Day '+(i+1)+': '+esc(d.title)+'</button>';
+  }).join("")+'</div>'+
+  timelineHTML()+
+  '<div class="phase"><div class="phase-head"><span class="when">Every day</span><h3>Your 2-hour plan</h3></div>'+
+  '<p>45 min speaking out loud · 30 min serving sentences · 25 min grammar for speaking · 20 min writing / Korean keyboard.</p></div>'+
+  '</section>';
+};
+VIEWS.hub.bind=function(){
+  stage.querySelectorAll("[data-gostep]").forEach(function(b){
+    b.addEventListener("click",function(){ state.step=parseInt(b.getAttribute("data-gostep"),10); render(true); });
+  });
+  stage.querySelectorAll("[data-day]").forEach(function(b){
+    b.addEventListener("click",function(){ state.currentDay=parseInt(b.getAttribute("data-day"),10); state.step=1; render(true); });
+  });
+};
+
+function lessonState(n){
+  if(!state.lessons[n]) state.lessons[n]={typed:{},said:{},intro:"",work:"",note:"",sent:false};
+  return state.lessons[n];
+}
+function lessonItem(day,i){
+  var it=day.sents[i], L=lessonState(state.currentDay), key="s"+i;
+  return '<div class="q"><div class="q-num">Sentence '+(i+1)+' of '+day.sents.length+'</div>'+
+  '<p class="q-text"><span class="big kr">'+esc(it[0])+'</span><br>'+esc(it[1])+'</p>'+
+  '<div class="rec-row"><button type="button" class="ghost-btn" data-say="'+esc(it[0])+'">🔊 Listen</button>'+
+  '<label><input type="checkbox" data-said="'+key+'"'+(L.said[key]?" checked":"")+'> I said it 10 times out loud</label></div>'+
+  '<label class="f">Now type it in Korean</label>'+
+  '<input type="text" class="kr" id="ls'+i+'" value="'+esc(L.typed[key]||"")+'" placeholder="여기에 쓰세요…"></div>';
+}
+VIEWS.lesson=function(){
+  var n=state.currentDay, day=DAYS[n-1], L=lessonState(n);
+  return '<section class="card"><h2>Day '+n+' — '+esc(day.title)+' 🎤</h2>'+
+  '<p class="lede"><b>'+esc(day.theme)+'</b><br>Do every part like a test: listen, say out loud 10 times, type in Korean, record speaking, use one sentence at work. Then submit — your record goes directly to Yuwaraj.</p>'+
+  '<h3>Part A — Today\'s sentences</h3>'+day.sents.map(function(_,i){return lessonItem(day,i);}).join("")+
+  '<h3>Part B — Speaking record</h3><div class="q">'+
+  '<p class="q-text">'+esc(day.prompt)+'</p>'+
+  (n===1?'<div class="speak-box"><p class="kr">'+esc(DAY1_INTRO)+'</p></div><div class="rec-row"><button type="button" class="ghost-btn" data-say="'+esc(DAY1_INTRO)+'">🔊 Listen</button></div>':'')+
+  '<div class="rec-row"><button type="button" class="rec-btn" id="d1Rec"><span class="dot"></span><span>Record</span></button>'+
+  '<span class="rec-status" id="d1RecStatus"></span></div><div id="d1Audio"></div>'+
+  '<label class="f" for="d1Intro">Your words <small>Written automatically if your phone supports it. If not, type what you said.</small></label>'+
+  '<textarea class="kr" id="d1Intro" placeholder="여기에 쓰세요…">'+esc(L.intro)+'</textarea></div>'+
+  '<h3>Part C — Use it at work</h3><div class="q">'+
+  '<label class="f" for="d1Work">Which Korean sentence did you use for real at work today?</label>'+
+  '<textarea class="kr" id="d1Work" placeholder="예: 어서 오세요!">'+esc(L.work)+'</textarea>'+
+  '<label class="f" for="d1Note">Anything hard today? (optional)</label>'+
+  '<textarea id="d1Note" placeholder="Write in English or Korean…">'+esc(L.note)+'</textarea></div>'+
+  '<div class="send-box"><h3>Check, correct, then submit ✅</h3><p>First tap <b>Analyse my answers</b>. The website will check your typing and speaking words, show corrected sentences, give suggestions, and speak the correct Korean aloud. Fix mistakes, then submit to Yuwaraj.</p>'+
+  '<div class="send-actions"><button type="button" class="ghost-btn" id="d1Analyse">🔍 Analyse my answers</button>'+
+  '<button type="button" class="ghost-btn" id="d1SpeakFix">🔊 Hear correct sentences</button></div>'+
+  '<div id="d1Analysis"></div>'+
+  '<div class="send-actions"><button type="button" class="primary-btn" id="d1Submit">'+(L.sent?"✅ Day "+n+" submitted to Yuwaraj":"✅ Submit Day "+n+" to Yuwaraj")+'</button>'+
+  '<button type="button" class="ghost-btn" id="backHub">🏠 Back to Hub</button></div>'+
+  '<p class="hint" id="d1Note2" role="status"></p></div></section>';
+};
+var d1Recorder=null,d1Chunks=[],d1Stream=null,d1Recog=null;
+VIEWS.lesson.bind=function(){
+  var n=state.currentDay, day=DAYS[n-1], L=lessonState(n);
+  stage.querySelectorAll("[data-say]").forEach(function(b){
+    b.addEventListener("click",function(){ speakKorean(b.getAttribute("data-say")); });
+  });
+  stage.querySelectorAll("[data-said]").forEach(function(c){
+    c.addEventListener("change",function(){ L.said[c.getAttribute("data-said")]=c.checked; });
+  });
+  day.sents.forEach(function(_,i){ $("ls"+i).addEventListener("input",function(e){ L.typed["s"+i]=e.target.value; }); });
+  $("d1Intro").addEventListener("input",function(e){ L.intro=e.target.value; });
+  $("d1Work").addEventListener("input",function(e){ L.work=e.target.value; });
+  $("d1Note").addEventListener("input",function(e){ L.note=e.target.value; });
+  $("d1Submit").addEventListener("click",submitLesson);
+  $("d1Analyse").addEventListener("click",analyseLesson);
+  $("d1SpeakFix").addEventListener("click",function(){ speakKorean(day.sents.map(function(x){return x[0];}).join(" ")); });
+  $("backHub").addEventListener("click",function(){ state.step=0; render(true); });
+  $("d1Rec").addEventListener("click",toggleDay1Record);
+};
+function toggleDay1Record(){
+  var btn=$("d1Rec"), status=$("d1RecStatus"), L=lessonState(state.currentDay);
+  if(d1Recorder && d1Recorder.state==="recording"){
+    if(d1Recog){ try{d1Recog.stop();}catch(e){} d1Recog=null; }
+    d1Recorder.stop(); btn.querySelector("span:last-child").textContent="Record";
+    status.textContent="Done. Listen to yourself below."; return;
+  }
+  function begin(stream){
+    d1Chunks=[];
+    if(stream){ try{
+      d1Recorder=new MediaRecorder(stream);
+      d1Recorder.ondataavailable=function(e){ if(e.data.size) d1Chunks.push(e.data); };
+      d1Recorder.onstop=function(){
+        var blob=new Blob(d1Chunks,{type:d1Recorder.mimeType||"audio/webm"});
+        $("d1Audio").innerHTML='<audio controls src="'+URL.createObjectURL(blob)+'"></audio><p class="hint">Listen to yourself. Your written words below are what gets sent to Yuwaraj.</p>';
+        if(d1Stream){ d1Stream.getTracks().forEach(function(t){t.stop();}); d1Stream=null; }
+      };
+      d1Recorder.start();
+    }catch(e){ d1Recorder=null; } }
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(SR){ try{
+      d1Recog=new SR(); d1Recog.lang="ko-KR"; d1Recog.interimResults=true; d1Recog.continuous=true;
+      d1Recog.onresult=function(ev){ var t=""; for(var i=0;i<ev.results.length;i++) t+=ev.results[i][0].transcript;
+        $("d1Intro").value=t; L.intro=t; };
+      d1Recog.onerror=function(){}; d1Recog.start();
+    }catch(e){ d1Recog=null; } }
+    btn.querySelector("span:last-child").textContent="Stop";
+    status.textContent="Recording… speak now";
+  }
+  if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){ d1Stream=st; begin(st); })
+    .catch(function(){ status.textContent="Microphone blocked. Speak out loud, then type what you said."; begin(null); });
+  }else{ status.textContent="Recording not supported here. Speak out loud, then type what you said."; begin(null); }
+}
+function lessonResultText(){
+  var n=state.currentDay, day=DAYS[n-1], L=lessonState(n), lines=[];
+  lines.push("🇰🇷 SUMAN KOREAN — DAY "+n+" RECORD");
+  lines.push("Name: "+(state.about.name||"Suman Sapkota"));
+  lines.push(day.theme+" — "+day.title);
+  lines.push(""); lines.push("Sentences (typed):");
+  day.sents.forEach(function(it,i){ lines.push((i+1)+". "+it[0]+" → "+(L.typed["s"+i]||"(empty)")+" | said 10x: "+(L.said["s"+i]?"yes":"no")); });
+  lines.push(""); lines.push("Speaking prompt: "+day.prompt);
+  lines.push("Speaking transcript: "+(L.intro||"(empty)"));
+  lines.push("Used at work: "+(L.work||"(empty)"));
+  lines.push("Hard today: "+(L.note||"-"));
+  var good=0; day.sents.forEach(function(it,i){ if(normK(L.typed["s"+i])===normK(it[0])) good++; });
+  lines.push("Website analysis: typing "+good+"/"+day.sents.length+" correct; speaking words: "+((L.intro||"").trim()?(L.intro.trim().split(/\s+/).length):0));
+  return lines.join("\n");
+}
+function normK(x){ return String(x||"").replace(/[\s.,!?~]/g,""); }
+function analyseLesson(){
+  var n=state.currentDay, day=DAYS[n-1], L=lessonState(n), rows=[], good=0, tips=[];
+  day.sents.forEach(function(it,i){
+    var typed=(L.typed["s"+i]||"").trim(), ok=normK(typed)===normK(it[0]);
+    var close=!ok && typed && normK(it[0]).indexOf(normK(typed).slice(0,3))>-1;
+    if(ok) good++;
+    var wTip="";
+    if(typed && !ok){
+      var tw=it[0].replace(/[.!?]/g,"").split(/\s+/), uw=typed.replace(/[.!?]/g,"").split(/\s+/);
+      var missing=tw.filter(function(w){return uw.indexOf(w)<0;});
+      var extra=uw.filter(function(w){return tw.indexOf(w)<0;});
+      if(!/[\uAC00-\uD7A3]/.test(typed)) wTip=" ⚠️ No Hangul — use the Korean keyboard, not Roman letters.";
+      else {
+        if(missing.length) wTip+=" Missing word(s): <b class=\"kr\">"+esc(missing.join(", "))+"</b>.";
+        if(extra.length) wTip+=" Check spelling of: <span class=\"kr\">"+esc(extra.join(", "))+"</span>.";
+        if(!/(요|니다|세요|예요|이에요)[.!?]?$/.test(typed)) wTip+=" ⚠️ Polite ending missing — end with 요 / 니다 / 세요 for customers.";
+        if(!missing.length && !extra.length) wTip+=" Words are right — check spacing and punctuation.";
+      }
+    }
+    rows.push('<li>'+(ok?"✅":(typed?"✏️":"⬜"))+' <b>'+esc(it[0])+'</b>'+(ok?" — writing correct!":(typed?' — you wrote: <span class="kr">'+esc(typed)+'</span>. Correct writing: <b class="kr">'+esc(it[0])+'</b>.'+wTip:' — writing empty. Type: <b class="kr">'+esc(it[0])+'</b>'))+(L.said["s"+i]?"":" · ⚠️ say it 10 times out loud")+'</li>');
+    if(!L.said["s"+i]) tips.push("Say sentence "+(i+1)+" out loud 10 times — speaking is your main gap.");
+  });
+  var intro=(L.intro||"").trim(), introWords=intro?intro.split(/\s+/).length:0;
+  var speakTip = !intro ? "Speaking is empty. Press Record and speak, or type what you said. Empty speaking = no progress record."
+    : introWords<8 ? "Speaking is very short ("+introWords+" words). Speak longer: add name, country, university, work, and one more sentence."
+    : "Good speaking length ("+introWords+" words). Now listen to the correct sentences and repeat with the same speed.";
+  if(n===1 && intro){
+    var keys=["안녕하세요","수만","네팔","가천대학교","컴퓨터공학","주방","서빙","감사합니다"];
+    var hit=keys.filter(function(k){return intro.indexOf(k)>-1;});
+    var miss=keys.filter(function(k){return intro.indexOf(k)<0;});
+    speakTip+=" Self-introduction check: "+hit.length+"/8 key parts found."+(miss.length?" Missing: "+miss.join(", ")+". Add them and record again.":" All key parts present — excellent!");
+  }
+  if(!L.work.trim()) tips.push("Use one sentence for real at work today and write it in Part C.");
+  var pct=Math.round(good/day.sents.length*100);
+  var verdict = pct===100 ? "Perfect typing! Now focus on speaking speed." : pct>=60 ? "Good start. Fix the ✏️ sentences above, then submit." : "Keep going. Copy each correct sentence slowly, say it, then type again without looking.";
+  $("d1Analysis").innerHTML='<div class="phase"><div class="phase-head"><span class="when">Analysis</span><h3>Your Day '+n+' check: '+pct+'% writing correct</h3></div>'+
+    '<p>'+esc(verdict)+'</p><ul>'+rows.join("")+'</ul>'+
+    '<p><b>Speaking suggestion:</b> '+esc(speakTip)+'</p>'+
+    (tips.length?'<p><b>Next steps:</b></p><ul>'+tips.slice(0,4).map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+'</ul>':'<p><b>Next step:</b> tap 🔊 Hear correct sentences, repeat out loud, then submit.</p>')+
+    '<div class="send-actions"><button type="button" class="primary-btn" id="d1FillCorrect">✍️ Write correct answers for me</button></div></div>';
+  $("d1FillCorrect").addEventListener("click",function(){
+    day.sents.forEach(function(it,i){ L.typed["s"+i]=it[0]; var el=$("ls"+i); if(el) el.value=it[0]; });
+    if(n===1){ L.intro=DAY1_INTRO; $("d1Intro").value=DAY1_INTRO; }
+    speakKorean(day.sents.map(function(x){return x[0];}).join(" "));
+    $("d1Analysis").insertAdjacentHTML("beforeend",'<p>✅ Correct answers are written in the boxes above. Now read each one out loud, then submit.</p>');
+  });
+  speakKorean(day.sents.map(function(x){return x[0];}).join(" "));
+}
+function submitLesson(){
+  var n=state.currentDay, day=DAYS[n-1], L=lessonState(n);
+  var btn=$("d1Submit"), note=$("d1Note2");
+  if(L.sent){ note.textContent="✅ Already submitted to Yuwaraj."; return; }
+  var done=0,total=day.sents.length*2+2;
+  day.sents.forEach(function(_,i){ if((L.typed["s"+i]||"").trim()) done++; if(L.said["s"+i]) done++; });
+  if(L.intro.trim()) done++; if(L.work.trim()) done++;
+  var pct=Math.round(done/total*100);
+  btn.disabled=true; btn.textContent="Sending…";
+  fetch(BACKEND_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({name:(state.about.name||"Suman Sapkota")+" — Day "+n,level:"Day "+n+" "+day.title,score:pct+"%",result:lessonResultText(),answers:{day:n,lesson:L}})})
+  .then(function(){ L.sent=true; btn.textContent="✅ Day "+n+" submitted to Yuwaraj";
+    note.textContent="✅ Done! Your Day "+n+" record was sent directly to Yuwaraj."; })
+  .catch(function(){ btn.disabled=false; btn.textContent="✅ Submit Day "+n+" to Yuwaraj";
+    note.textContent="⚠️ Sending failed. Check internet and tap Submit again."; });
 }
 
 VIEWS.start = function(){
@@ -484,7 +693,7 @@ VIEWS.start = function(){
       '<li><span class="n">2</span><span>If you don\'t know, choose <b>“I don\'t know.”</b> That is a helpful answer, not a wrong answer.</span></li>'+
       '<li><span class="n">3</span><span>For listening, you can hear each sentence <b>3 times</b>. Use earphones if you can.</span></li>'+
       '<li><span class="n">4</span><span>For speaking, speak out loud in Korean. Don\'t read from a translator.</span></li>'+
-    '</ul>'+day1HTML()+
+    '</ul>'+
     '<label class="f" for="fName">Your name</label>'+
     '<input type="text" id="fName" value="'+esc(a.name)+'" autocomplete="name">'+
     '<div class="grid2">'+
@@ -940,7 +1149,7 @@ function roadmapHTML(sc){
     '<li><b>5–7 months — Overall medium speaking (early TOPIK 3):</b> daily conversation, past/future plans, opinions, problems, university and life topics — not only restaurant Korean.</li>'+
     '</ul>'+
     '<p><b>Study split:</b> 70% restaurant Korean (customers, boss, kitchen, phone, payment, problems) + 30% overall Korean (grammar and daily speaking for medium level). Speak Korean with coworkers and customers every shift — silent kitchen work alone will not build serving speaking.</p></div>'+
-    day1HTML()+
+    '<div class="phase"><div class="phase-head"><span class="when">Day 1</span><h3>Do Day 1 from the Hub</h3></div><p>Open <b>Hub → Day 1 to Day 56</b>, finish each day, and tap <b>Submit to Yuwaraj</b>. Your typed answers, speaking transcript and checklist will be recorded for Yuwaraj.</p></div>'+
     '<div class="phase"><div class="phase-head"><span class="when">Every day</span><h3>Your daily study plan ('+hours+'h)</h3></div>'+
     '<table class="day">'+dayRows+'</table>'+
     '<p>One rest day per week is fine. Short and daily beats long and rare — 20 good minutes every day is better than 3 hours once a week.</p></div>'+
@@ -1138,7 +1347,9 @@ function updateNav(){
   });
   $("backBtn").disabled=state.step===0;
   var next=$("nextBtn");
-  if(id==="start") next.textContent="Start the test →";
+  if(id==="hub") next.textContent="Start Day 1 →";
+  else if(id==="lesson") next.textContent="Level Test →";
+  else if(id==="start") next.textContent="Start the test →";
   else if(id==="speaking") next.textContent="See my result & roadmap 🎉";
   else if(id==="result") next.textContent="↑ Back to top";
   else next.textContent="Next →";
