@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Suman Korean Level Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#17203a; --muted:#5b657f; --line:#dde3f0;
+    --indigo:#243b8f; --indigo-deep:#16265e; --red:#e23a3a; --blue:#2f6fe4;
+    --good:#178a50; --good-bg:#e6f5ec; --warn:#b26a00; --warn-bg:#fdf1de;
+    --bad:#c22e2e; --bad-bg:#fdecec; --chip:#eef1fa; --sel:#e8edfd;
+    --shadow:0 10px 30px rgba(22,38,94,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1220; --card:#161d31; --ink:#eef1fa; --muted:#a7b0c8; --line:#2a3552;
+      --indigo:#7d97f2; --indigo-deep:#0a1230; --red:#ff7a6e; --blue:#7db0ff;
+      --good:#4cc98a; --good-bg:#123324; --warn:#f0b45a; --warn-bg:#3a2c10;
+      --bad:#ff8a8a; --bad-bg:#3d1717; --chip:#1e2742; --sel:#24315c;
+      --shadow:0 10px 30px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Plus Jakarta Sans","Noto Sans KR",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  .kr{font-family:"Noto Sans KR","Plus Jakarta Sans",sans-serif}
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative; overflow:hidden; color:#fff;
+    background:linear-gradient(135deg,#16265e 0%,#243b8f 58%,#2f6fe4 130%);
+    padding:34px 20px 30px;
+  }
+  .hero .glyphs{
+    position:absolute; right:-14px; top:-46px; font-family:"Noto Sans KR",sans-serif;
+    font-weight:900; font-size:190px; line-height:1; color:rgba(255,255,255,.09);
+    pointer-events:none; user-select:none; letter-spacing:-.04em;
+  }
+  .hero-inner{max-width:760px;margin:0 auto;position:relative}
+  .hero .dots{display:flex;gap:7px;margin-bottom:16px}
+  .hero .dots i{width:11px;height:11px;border-radius:50%;display:block}
+  .hero .dots i:nth-child(1){background:#e23a3a}
+  .hero .dots i:nth-child(2){background:#fff}
+  .hero .dots i:nth-child(3){background:#5b93ff}
+  .hero h1{margin:0 0 8px;font-size:clamp(27px,6vw,40px);line-height:1.15;font-weight:800;letter-spacing:-.01em}
+  .hero h1 .kr{font-weight:900}
+  .hero p{margin:0;max-width:560px;color:#dbe4ff;font-size:15.5px;line-height:1.55}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .hero .meta span{
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+    padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;
+  }
+  .hero.compact{padding:16px 20px 14px}
+  .hero.compact .dots,.hero.compact p,.hero.compact .meta{display:none}
+  .hero.compact h1{font-size:20px;margin:0}
+  .hero.compact .glyphs{font-size:96px;top:-26px}
+  /* ---------- layout ---------- */
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 120px}
+  .progress-shell{
+    position:sticky;top:0;z-index:20;background:var(--bg);
+    padding:14px 0 10px;
+  }
+  .progress-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+  .progress-top .step-name{font-weight:800;font-size:15px}
+  .progress-top .step-count{color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
+  .bar{height:9px;border-radius:99px;background:var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--red),var(--blue));transition:width .45s ease}
+  .step-dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .step-dots button{
+    border:1px solid var(--line);background:var(--card);color:var(--muted);
+    border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:700;
+    cursor:pointer;min-height:36px;
+  }
+  .step-dots button.now{background:var(--indigo);border-color:var(--indigo);color:#fff}
+  @media (prefers-color-scheme: dark){ .step-dots button.now{color:#0d1220} }
+  .step-dots button.done{color:var(--good);border-color:var(--good)}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow);padding:24px 22px;margin-top:16px;
+  }
+  .card h2{margin:0 0 6px;font-size:23px;font-weight:800;letter-spacing:-.01em}
+  .card h2 .kr{color:var(--indigo)}
+  .lede{color:var(--muted);line-height:1.6;margin:0 0 18px;font-size:15px}
+  .rules{display:grid;gap:10px;margin:0 0 6px;padding:0;list-style:none}
+  .rules li{display:flex;gap:11px;align-items:flex-start;line-height:1.55;font-size:15px}
+  .rules .n{
+    flex:0 0 26px;height:26px;border-radius:50%;background:var(--chip);color:var(--indigo);
+    font-weight:800;font-size:13px;display:grid;place-items:center;margin-top:1px;
+  }
+  /* ---------- form bits ---------- */
+  label.f{display:block;font-weight:700;font-size:14.5px;margin:18px 0 8px}
+  label.f small{display:block;font-weight:500;color:var(--muted);margin-top:3px;font-size:13px;line-height:1.45}
+  input[type=text],input[type=date],select,textarea{
+    width:100%;font:inherit;font-size:16px;color:var(--ink);
+    background:var(--bg);border:1.5px solid var(--line);border-radius:13px;
+    padding:13px 14px;min-height:50px;
+  }
+  textarea{min-height:96px;resize:vertical;line-height:1.55}
+  input:focus,select:focus,textarea:focus{outline:2.5px solid var(--blue);outline-offset:1px;border-color:transparent}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:560px){.grid2{grid-template-columns:1fr}}
+  /* ---------- questions ---------- */
+  .q{padding:20px 0;border-top:1px solid var(--line)}
+  .q:first-of-type{border-top:none;padding-top:4px}
+  .q-num{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:7px}
+  .q-text{font-size:17px;line-height:1.6;font-weight:600;margin:0 0 14px}
+  .q-text .big{font-size:23px;font-weight:700}
+  .q-text .blank{color:var(--red);font-weight:800}
+  .opts{display:grid;gap:9px}
+  @media (min-width:600px){.opts.two{grid-template-columns:1fr 1fr}}
+  .opt{
+    display:flex;align-items:center;gap:12px;text-align:left;width:100%;
+    font:inherit;font-size:16px;font-weight:600;color:var(--ink);
+    background:var(--bg);border:1.5px solid var(--line);border-radius:14px;
+    padding:13px 15px;cursor:pointer;min-height:52px;line-height:1.45;
+    transition:border-color .15s,background .15s;
+  }
+  .opt .key{
+    flex:0 0 28px;height:28px;border-radius:50%;border:1.5px solid var(--line);
+    display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--muted);
+    background:var(--card);
+  }
+  .opt:hover{border-color:var(--blue)}
+  .opt.sel{border-color:var(--indigo);background:var(--sel)}
+  .opt.sel .key{background:var(--indigo);border-color:var(--indigo);color:#fff}
+  @media (prefers-color-scheme: dark){ .opt.sel .key{color:#0d1220} }
+  .opt.dunno{color:var(--muted);font-weight:500;font-size:14.5px;min-height:44px}
+  .passage{
+    background:var(--chip);border-radius:16px;padding:18px 20px;margin:4px 0 8px;
+    font-size:18.5px;line-height:1.85;font-weight:500;
+  }
+  .passage .tag{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);display:block;margin-bottom:8px;font-family:"Plus Jakarta Sans",sans-serif}
+  .hint{color:var(--muted);font-size:13.5px;line-height:1.55;margin-top:8px}
+  /* listening */
+  .listen-row{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+  .play-btn{
+    display:inline-flex;align-items:center;gap:10px;font:inherit;font-weight:800;font-size:15.5px;
+    background:var(--indigo);color:#fff;border:none;border-radius:999px;
+    padding:13px 22px;cursor:pointer;min-height:52px;box-shadow:0 6px 16px rgba(36,59,143,.3);
+  }
+  @media (prefers-color-scheme: dark){ .play-btn{color:#0d1220} }
+  .play-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .play-btn svg{width:18px;height:18px;flex:0 0 18px}
+  .plays-left{color:var(--muted);font-size:13.5px;font-weight:600}
+  .audio-fix{background:none;border:none;color:var(--blue);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:8px 4px;min-height:36px;text-decoration:underline}
+  /* speaking */
+  .speak-box{background:var(--chip);border-radius:16px;padding:18px 20px;margin-bottom:14px}
+  .speak-box .prompt{font-size:16.5px;line-height:1.65;font-weight:600;margin:0 0 8px}
+  .speak-box ul{margin:0;padding-left:20px;color:var(--muted);line-height:1.7;font-size:14.5px}
+  .rec-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+  .rec-btn{
+    display:inline-flex;align-items:center;gap:9px;font:inherit;font-weight:800;font-size:15px;
+    border-radius:999px;padding:12px 20px;cursor:pointer;min-height:50px;
+    border:1.5px solid var(--red);background:var(--card);color:var(--red);
+  }
+  .rec-btn .dot{width:12px;height:12px;border-radius:50%;background:var(--red);flex:0 0 12px}
+  .rec-btn.recording{background:var(--red);color:#fff}
+  .rec-btn.recording .dot{background:#fff;animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  @media (prefers-reduced-motion: reduce){ .rec-btn.recording .dot{animation:none} .bar i{transition:none} }
+  .rec-btn:disabled{opacity:.45;cursor:not-allowed}
+  .ghost-btn{
+    font:inherit;font-weight:700;font-size:14.5px;border-radius:999px;padding:12px 18px;
+    border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:50px;
+  }
+  .rec-status{color:var(--muted);font-size:13.5px;font-weight:600}
+  audio{width:100%;margin-top:6px}
+  .timer{font-variant-numeric:tabular-nums;font-weight:800;color:var(--red)}
+  /* ---------- nav ---------- */
+  .nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    background:color-mix(in srgb,var(--card) 92%,transparent);
+    backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .nav-inner{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:center}
+  .nav .back{
+    font:inherit;font-weight:700;font-size:15.5px;border:1.5px solid var(--line);
+    background:var(--card);color:var(--ink);border-radius:14px;padding:14px 20px;cursor:pointer;min-height:54px;
+  }
+  .nav .next{
+    flex:1;font:inherit;font-weight:800;font-size:16.5px;border:none;border-radius:14px;
+    background:var(--indigo);color:#fff;padding:14px 20px;cursor:pointer;min-height:54px;
+    box-shadow:0 8px 20px rgba(36,59,143,.3);
+  }
+  @media (prefers-color-scheme: dark){ .nav .next{color:#0d1220} }
+  .nav button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+  .nav .answered{color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
+  @media (max-width:520px){ .nav .answered{display:none} }
+  /* ---------- results ---------- */
+  .score-hero{text-align:center;padding:8px 0 4px}
+  .ring{width:168px;height:168px;margin:6px auto 10px;position:relative}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .ring .pct{font-size:42px;font-weight:800;line-height:1}
+  .ring .of{color:var(--muted);font-size:13px;font-weight:700;margin-top:4px}
+  .level-badge{
+    display:inline-block;background:var(--indigo);color:#fff;font-weight:800;
+    border-radius:999px;padding:9px 20px;font-size:16px;margin:4px 0 10px;
+  }
+  @media (prefers-color-scheme: dark){ .level-badge{color:#0d1220} }
+  .level-note{color:var(--muted);line-height:1.65;max-width:540px;margin:0 auto;font-size:15px}
+  .skill{margin:16px 0}
+  .skill-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:7px}
+  .skill-top b{font-size:15.5px}
+  .skill-top span{color:var(--muted);font-weight:700;font-size:13.5px;white-space:nowrap}
+  .skill .bar{height:12px}
+  .skill .verdict{color:var(--muted);font-size:13.5px;margin-top:6px;line-height:1.5}
+  .focus-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  @media (max-width:560px){.focus-grid{grid-template-columns:1fr}}
+  .focus{border-radius:16px;padding:16px 18px;line-height:1.55;font-size:14.5px}
+  .focus.good{background:var(--good-bg)} .focus.weak{background:var(--warn-bg)}
+  .focus b{display:block;margin-bottom:5px;font-size:15px}
+  .phase{border-top:1px solid var(--line);padding:18px 0 4px}
+  .phase:first-of-type{border-top:none}
+  .phase-head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+  .phase-head .when{
+    background:var(--chip);color:var(--indigo);font-weight:800;font-size:12.5px;
+    border-radius:999px;padding:5px 12px;white-space:nowrap;
+  }
+  .phase-head h3{margin:0;font-size:17.5px}
+  .phase ul{margin:10px 0 8px;padding-left:20px;line-height:1.75;font-size:15px;color:var(--ink)}
+  .phase p{color:var(--muted);line-height:1.6;font-size:14.5px;margin:8px 0}
+  table.day{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px}
+  table.day td{padding:11px 10px;border-top:1px solid var(--line);vertical-align:top;line-height:1.5}
+  table.day td:first-child{font-weight:800;white-space:nowrap;color:var(--indigo);width:92px}
+  .phrase-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+  @media (max-width:560px){.phrase-grid{grid-template-columns:1fr}}
+  .phrase{background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:12px 15px}
+  .phrase .p-kr{font-size:17px;font-weight:700}
+  .phrase .p-en{color:var(--muted);font-size:13px;margin-top:2px}
+  .send-box{background:var(--chip);border-radius:16px;padding:20px;margin-top:6px}
+  .send-box h3{margin:0 0 6px;font-size:17.5px}
+  .send-box p{color:var(--muted);line-height:1.6;font-size:14.5px;margin:0 0 14px}
+  .send-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .primary-btn{
+    font:inherit;font-weight:800;font-size:15.5px;border:none;border-radius:13px;
+    background:var(--indigo);color:#fff;padding:14px 22px;cursor:pointer;min-height:52px;
+  }
+  @media (prefers-color-scheme: dark){ .primary-btn{color:#0d1220} }
+  details.review{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:6px 18px;background:var(--card)}
+  details.review summary{font-weight:800;cursor:pointer;padding:14px 0;min-height:36px;font-size:15.5px}
+  .rev{padding:13px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.6}
+  .rev .mark{font-weight:800}
+  .rev .mark.ok{color:var(--good)} .rev .mark.no{color:var(--bad)} .rev .mark.part{color:var(--warn)}
+  .rev .ans{color:var(--muted)}
+  .rev .ans b{color:var(--ink)}
+  .foot-note{text-align:center;color:var(--muted);font-size:13.5px;line-height:1.6;margin:26px 10px 0}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="glyphs" aria-hidden="true">한글</div>
+  <div class="hero-inner">
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1><span class="kr">안녕하세요</span>, Suman!<br>Your Korean Level Test</h1>
+    <p>This test checks your real Korean — listening, speaking, reading, writing, and restaurant serving Korean. Your answers will make your vacation study roadmap, so you can start serving work next semester with confidence.</p>
+    <div class="meta">
+      <span>⏱ About 20 minutes</span>
+      <span>🎧 Listening included</span>
+      <span>🎤 Speaking included</span>
+      <span>🗺 Roadmap at the end</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="progress-shell hidden" id="progressShell" style="display:none">
+    <div class="progress-top">
+      <span class="step-name" id="stepName">Start</span>
+      <span class="step-count" id="stepCount"></span>
+    </div>
+    <div class="bar" role="progressbar" aria-label="Test progress"><i id="progressFill"></i></div>
+    <div class="step-dots" id="stepDots"></div>
+  </div>
+
+  <div id="stage"></div>
+
+  <p class="foot-note" id="footNote">Made for Suman Sapkota · Answer honestly — “I don’t know” is a good answer too.<br>It helps make the right roadmap for you.</p>
+</main>
+
+<nav class="nav" id="bottomNav">
+  <div class="nav-inner">
+    <button class="back" id="backBtn" type="button">← Back</button>
+    <span class="answered" id="answeredNote"></span>
+    <button class="next" id="nextBtn" type="button">Start the test →</button>
+  </div>
+</nav>
+
+<script>
+"use strict";
+/* ============================== DATA ============================== */
+var DUNNO = "I don't know";
+
+var MC = {
+  hangul: [
+    { q:'What sound does <span class="big kr">ㅏ</span> make?', opts:["a","eo","o","u"], a:0 },
+    { q:'Which word means <b>“water”</b>?', opts:["불","물","풀","말"], a:1, kr:true },
+    { q:'How do you read <span class="big kr">학교</span>?', opts:["hag-won","hak-gyo","hak-saeng","gong-bu"], a:1 },
+    { q:'Which word is read <b>“saram”</b> (person)?', opts:["사랑","사장","사람","시장"], a:2, kr:true },
+    { q:'<span class="big kr">감사합니다</span> means…', opts:["Sorry","Hello","Thank you","Goodbye"], a:2 },
+    { q:'<span class="big kr">삼</span> is which number?', opts:["2","3","4","5"], a:1 }
+  ],
+  vocab: [
+    { q:'<span class="big kr">메뉴판</span> means…', opts:["Menu","Table","Bill","Kitchen"], a:0 },
+    { q:'<span class="big kr">맵다</span> means…', opts:["Sweet","Cold","Spicy","Expensive"], a:2 },
+    { q:'<span class="big kr">반찬</span> means…', opts:["Rice","Side dish","Soup","Drink"], a:1 },
+    { q:'<span class="big kr">주문하다</span> means…', opts:["To cook","To order","To clean","To pay"], a:1 },
+    { q:'<span class="big kr">포장</span> means…', opts:["Takeout / to pack","Delivery bike","Discount","Reservation"], a:0 },
+    { q:'<span class="big kr">영수증</span> means…', opts:["Menu","Receipt","Coupon","Wallet"], a:1 }
+  ],
+  grammar: [
+    { q:'<span class="kr">식당<span class="blank">___</span> 밥을 먹어요.</span>', opts:["에서","를","도","으로"], a:0, kr:true },
+    { q:'<span class="kr">어제 학교에 <span class="blank">___</span>.</span> (yesterday)', opts:["가요","갔어요","갈 거예요","가세요"], a:1, kr:true },
+    { q:'<span class="kr">한국어를 <span class="blank">___</span> 수 있어요?</span>', opts:["말해요","말했어요","말할","말하고"], a:2, kr:true },
+    { q:'<span class="kr">저는 네팔<span class="blank">___</span> 왔어요.</span>', opts:["에","에서","을","도"], a:1, kr:true },
+    { q:'<span class="kr">이 음식은 맵<span class="blank">___</span> 맛있어요.</span>', opts:["고","지만","서","면"], a:1, kr:true },
+    { q:'<span class="kr">내일 친구를 <span class="blank">___</span> 거예요.</span>', opts:["만나요","만났어요","만날","만나세요"], a:2, kr:true }
+  ],
+  reading: [
+    { q:"Where does Sumi work?", opts:["At a school","At a restaurant","At a shop","At a hospital"], a:1 },
+    { q:"What time does she start work?", opts:["9 in the morning","12 at lunch","5 in the afternoon","10 at night"], a:2 },
+    { q:"What does she do at work?", opts:["She cooks food","She gives menus and takes orders","She cleans tables only","She delivers food"], a:1 },
+    { q:"Why does she like the job?", opts:["The money is high","Her friends work there","She can learn a lot of Korean","It is near her house"], a:2 },
+    { q:'<span class="kr">저는 네팔에서 왔어요. 가천대학교 학생이에요.</span><br>What does this mean?',
+      opts:["I live in Nepal. I am a teacher.","I came from Nepal. I am a Gachon University student.","I want to go to Nepal. I study Korean.","I am from Korea. I work at Gachon University."], a:1 },
+    { q:'<span class="kr">오늘은 비가 와서 집에 있었어요.</span><br>What does this mean?',
+      opts:["Today it rained, so I stayed home.","Today I went home because of snow.","Tomorrow it will rain, so I will stay home.","I like rain, so I went outside."], a:0 }
+  ],
+  listening: [
+    { say:"어서 오세요. 몇 분이세요?", q:"What did you hear?",
+      opts:["Welcome. How many people are you?","Welcome. Please sit here.","Goodbye. Thank you.","How much is this?"], a:0 },
+    { say:"물 좀 더 주세요.", q:"What did you hear?",
+      opts:["Please give me the menu.","Please give me more water.","The water is cold.","I don't need water."], a:1 },
+    { say:"이거 맵지 않아요.", q:"What did you hear?",
+      opts:["This is very spicy.","This is not spicy.","Is this spicy?","I like spicy food."], a:1 },
+    { say:"계산은 저쪽에서 하세요.", q:"What did you hear?",
+      opts:["Please pay over there.","Please order over there.","The bill is wrong.","Pay with a card only."], a:0 },
+    { say:"죄송합니다. 조금만 기다려 주세요.", q:"What did you hear?",
+      opts:["Thank you. Please come again.","Sorry. Please wait a moment.","Sorry, we are closed.","Please wait outside."], a:1 }
+  ],
+  serving: [
+    { q:'Customer: <span class="kr">“여기요! 메뉴판 주세요.”</span><br>What do you say?',
+      opts:["네, 바로 가져다드리겠습니다.","왜요?","메뉴판 없어요.","조용히 하세요."], a:0, kr:true },
+    { q:'Customer: <span class="kr">“이거 맵나요?”</span> — you do <b>not</b> know the answer. What do you say?',
+      opts:["몰라요.","네, 매워요. (guessing)","잠시만요, 확인해 드리겠습니다.","먹어 보세요."], a:2, kr:true },
+    { q:'Customer: <span class="kr">“김치찌개 하나 주세요.”</span><br>What is the best answer?',
+      opts:["네, 김치찌개 하나요. 음료는 필요하세요?","김치찌개 없어요.","빨리 드세요.","돈 먼저 주세요."], a:0, kr:true },
+    { q:'Customer finished eating: <span class="kr">“계산해 주세요.”</span><br>What do you say?',
+      opts:["네, 카드세요, 현금이세요?","네, 집에 가세요.","계산 못 해요.","더 드세요."], a:0, kr:true }
+  ]
+};
+
+var WRITING = [
+  { prompt:"Please give me water.", groups:[["물"],["주세요","주시겠어요","부탁"]],
+    model:"물 주세요. / 물 좀 주세요." },
+  { prompt:"How much is this?", groups:[["얼마"],["예요","이에요","입니까","인가요"]],
+    model:"이거 얼마예요?" },
+  { prompt:"I am a student.", groups:[["학생"],["이에요","예요","입니다"]],
+    model:"저는 학생이에요." },
+  { prompt:"I don't understand. Please speak slowly.", groups:[["모르겠","이해","못 알아"],["천천히"]],
+    model:"잘 모르겠어요. 천천히 말씀해 주세요." }
+];
+
+var SERVING_WRITE = {
+  prompt:'Customer: <span class="kr">“반찬 좀 더 주세요.”</span> — Write what you will say to the customer, in Korean.',
+  groups:[["네"],["가져다","드리겠","알겠","바로"]],
+  model:"네, 바로 가져다드리겠습니다."
+};
+
+var SPEAK1_KEYS = ["안녕","저는","이름","네팔","대학교","학생","전공","취미","컴퓨터"];
+var SPEAK2_KEYS = ["어서 오세요","어서오세요","몇 분","주문","메뉴","필요","감사합니다","안녕"];
+
+/* ============================== STATE ============================== */
+var state = {
+  step: 0,
+  about: { name:"Suman Sapkota", topik:"never", hangulSelf:"slow", hours:"2", start:"" },
+  ans: {},            // "hangul-0" -> option index (4 = don't know)
+  write: ["","","",""],
+  servingWrite: "",
+  plays: [0,0,0,0,0],
+  speak: { t1:"", t2:"", fluency:"", english:"", confidence:"" },
+  finished: false
+};
+
+var STEPS = [
+  { id:"start",     name:"Start",            short:"Start" },
+  { id:"hangul",    name:"Hangul & Words",   short:"Hangul" },
+  { id:"vocab",     name:"Vocabulary",       short:"Words" },
+  { id:"grammar",   name:"Grammar",          short:"Grammar" },
+  { id:"reading",   name:"Reading",          short:"Reading" },
+  { id:"listening", name:"Listening",        short:"Listening" },
+  { id:"writing",   name:"Writing",          short:"Writing" },
+  { id:"serving",   name:"Serving Korean",   short:"Serving" },
+  { id:"speaking",  name:"Speaking",         short:"Speaking" },
+  { id:"result",    name:"Your Result & Roadmap", short:"Result" }
+];
+
+var stage = document.getElementById("stage");
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function $(id){ return document.getElementById(id); }
+
+/* ============================== RENDER HELPERS ============================== */
+function mcHTML(section, list, startNum){
+  return list.map(function(item,i){
+    var key = section+"-"+i;
+    var sel = state.ans[key];
+    var opts = item.opts.map(function(o,j){
+      var cls = "opt"+(sel===j?" sel":"");
+      var label = item.kr ? '<span class="kr">'+esc(o)+'</span>' : esc(o);
+      return '<button type="button" class="'+cls+'" data-mc="'+key+'" data-val="'+j+'" aria-pressed="'+(sel===j)+'">'+
+        '<span class="key">'+"ABCD"[j]+'</span><span>'+label+'</span></button>';
+    }).join("");
+    opts += '<button type="button" class="opt dunno'+(sel===4?" sel":"")+'" data-mc="'+key+'" data-val="4" aria-pressed="'+(sel===4)+'">'+
+      '<span class="key">?</span><span>'+DUNNO+'</span></button>';
+    return '<div class="q"><div class="q-num">Question '+(startNum+i)+'</div>'+
+      '<p class="q-text">'+item.q+'</p>'+
+      '<div class="opts'+(item.opts.every(function(o){return o.length<14;})?" two":"")+'">'+opts+'</div></div>';
+  }).join("");
+}
+
+function bindMC(){
+  stage.querySelectorAll("[data-mc]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      state.ans[btn.getAttribute("data-mc")] = parseInt(btn.getAttribute("data-val"),10);
+      var wrap = btn.parentElement;
+      wrap.querySelectorAll(".opt").forEach(function(b){
+        var on = b===btn;
+        b.classList.toggle("sel", on);
+        b.setAttribute("aria-pressed", on);
+      });
+      updateNav();
+    });
+  });
+}
+
+function answeredIn(section, list){
+  var n=0;
+  list.forEach(function(_,i){ if(state.ans[section+"-"+i]!==undefined) n++; });
+  return n;
+}
+
+/* ============================== STEP VIEWS ============================== */
+var VIEWS = {};
+
+VIEWS.start = function(){
+  var a = state.about;
+  return '<section class="card">'+
+    '<h2>Before we start <span class="kr">시작해요</span></h2>'+
+    '<p class="lede">Suman, this is not an exam for marks. It only checks your real level today, so your vacation roadmap is made for <b>you</b> — not too easy, not too hard.</p>'+
+    '<ul class="rules">'+
+      '<li><span class="n">1</span><span><b>No translator, no searching.</b> Answer only with what you know now.</span></li>'+
+      '<li><span class="n">2</span><span>If you don\'t know, choose <b>“I don\'t know.”</b> That is a helpful answer, not a wrong answer.</span></li>'+
+      '<li><span class="n">3</span><span>For listening, you can hear each sentence <b>3 times</b>. Use earphones if you can.</span></li>'+
+      '<li><span class="n">4</span><span>For speaking, speak out loud in Korean. Don\'t read from a translator.</span></li>'+
+    '</ul>'+
+    '<label class="f" for="fName">Your name</label>'+
+    '<input type="text" id="fName" value="'+esc(a.name)+'" autocomplete="name">'+
+    '<div class="grid2">'+
+      '<div><label class="f" for="fTopik">Did you take TOPIK?</label>'+
+      '<select id="fTopik">'+
+        opt("never","No, never",a.topik)+opt("1","Yes, TOPIK level 1",a.topik)+
+        opt("2","Yes, TOPIK level 2",a.topik)+opt("3","Yes, TOPIK level 3 or higher",a.topik)+
+        opt("took","I took it, but no level / I don\'t remember",a.topik)+
+      '</select></div>'+
+      '<div><label class="f" for="fHangul">How do you read Hangul?</label>'+
+      '<select id="fHangul">'+
+        opt("fast","Fast and easily",a.hangulSelf)+opt("slow","Slowly, letter by letter",a.hangulSelf)+
+        opt("some","Only some letters",a.hangulSelf)+opt("no","Not yet",a.hangulSelf)+
+      '</select></div>'+
+      '<div><label class="f" for="fHours">In vacation, how many hours can you study Korean every day?</label>'+
+      '<select id="fHours">'+
+        opt("1","About 1 hour",a.hours)+opt("2","About 2 hours",a.hours)+
+        opt("3","About 3 hours",a.hours)+opt("4","4 hours or more",a.hours)+
+      '</select></div>'+
+      '<div><label class="f" for="fStart">When does next semester start?<small>If you don\'t know the exact date, leave it empty.</small></label>'+
+      '<input type="date" id="fStart" value="'+esc(a.start)+'"></div>'+
+    '</div>'+
+  '</section>';
+  function opt(v,label,cur){ return '<option value="'+v+'"'+(cur===v?" selected":"")+'>'+label+'</option>'; }
+};
+VIEWS.start.bind = function(){
+  $("fName").addEventListener("input",function(e){ state.about.name=e.target.value; });
+  $("fTopik").addEventListener("change",function(e){ state.about.topik=e.target.value; });
+  $("fHangul").addEventListener("change",function(e){ state.about.hangulSelf=e.target.value; });
+  $("fHours").addEventListener("change",function(e){ state.about.hours=e.target.value; });
+  $("fStart").addEventListener("change",function(e){ state.about.start=e.target.value; });
+};
+
+function mcStep(title, kr, lede, section, startNum, extra){
+  return function(){
+    return '<section class="card"><h2>'+title+' <span class="kr">'+kr+'</span></h2>'+
+      '<p class="lede">'+lede+'</p>'+(extra||"")+
+      mcHTML(section, MC[section], startNum)+'</section>';
+  };
+}
+VIEWS.hangul  = mcStep("Hangul &amp; basic words","한글",
+  "Can you read Hangul? Choose the correct answer. If you cannot read it yet, choose “I don't know” — that tells us exactly where to start.","hangul",1);
+VIEWS.vocab   = mcStep("Vocabulary","단어",
+  "Words you will hear every day in a restaurant in Korea.","vocab",7);
+VIEWS.grammar = mcStep("Grammar","문법",
+  "Choose the word that completes the sentence correctly.","grammar",13);
+VIEWS.reading = mcStep("Reading","읽기",
+  "Read the short text, then answer. Read it two times if you need.","reading",19,
+  '<div class="passage kr"><span class="tag">Read this</span>'+
+  '수미는 식당에서 일해요. 매일 오후 5시에 출근해요. 손님에게 메뉴판을 주고 주문을 받아요. 일이 힘들지만 한국어를 많이 배울 수 있어서 좋아요.</div>');
+
+VIEWS.listening = function(){
+  var items = MC.listening.map(function(item,i){
+    var key="listening-"+i, sel=state.ans[key], left=3-state.plays[i];
+    var opts=item.opts.map(function(o,j){
+      return '<button type="button" class="opt'+(sel===j?" sel":"")+'" data-mc="'+key+'" data-val="'+j+'" aria-pressed="'+(sel===j)+'">'+
+        '<span class="key">'+"ABCD"[j]+'</span><span>'+esc(o)+'</span></button>';
+    }).join("");
+    opts+='<button type="button" class="opt dunno'+(sel===4?" sel":"")+'" data-mc="'+key+'" data-val="4" aria-pressed="'+(sel===4)+'">'+
+      '<span class="key">?</span><span>'+DUNNO+'</span></button>';
+    return '<div class="q"><div class="q-num">Listening '+(i+1)+' of 5</div>'+
+      '<div class="listen-row">'+
+        '<button type="button" class="play-btn" data-play="'+i+'" '+(left<=0?"disabled":"")+'>'+
+          '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'+
+          (state.plays[i]===0?"Listen":"Listen again")+'</button>'+
+        '<span class="plays-left" id="playsLeft'+i+'">'+(left>0? left+" play"+(left>1?"s":"")+" left" : "No plays left")+'</span>'+
+        (state.plays[i]>0? '<button type="button" class="audio-fix" data-fix="'+i+'">Sound didn\'t play?</button>':"")+
+      '</div>'+
+      '<p class="q-text">'+item.q+'</p><div class="opts">'+opts+'</div></div>';
+  }).join("");
+  return '<section class="card"><h2>Listening <span class="kr">듣기</span></h2>'+
+    '<p class="lede">Press <b>Listen</b> and choose the meaning. You can hear each sentence 3 times. The Korean text is hidden — only listen, like a real customer speaking to you.</p>'+
+    items+'</section>';
+};
+VIEWS.listening.bind = function(){
+  stage.querySelectorAll("[data-play]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var i=parseInt(btn.getAttribute("data-play"),10);
+      if(state.plays[i]>=3) return;
+      speakKorean(MC.listening[i].say);
+      state.plays[i]++;
+      render(false);
+    });
+  });
+  stage.querySelectorAll("[data-fix]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var i=parseInt(btn.getAttribute("data-fix"),10);
+      state.plays[i]=Math.max(0,state.plays[i]-1);
+      render(false);
+    });
+  });
+};
+
+function speakKorean(text){
+  try{
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang="ko-KR"; u.rate=0.82;
+    var voices=window.speechSynthesis?speechSynthesis.getVoices():[];
+    var ko=voices.filter(function(v){return v.lang && v.lang.toLowerCase().indexOf("ko")===0;})[0];
+    if(ko) u.voice=ko;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=function(){ speechSynthesis.getVoices(); }; }
+
+VIEWS.writing = function(){
+  var items=WRITING.map(function(w,i){
+    return '<div class="q"><div class="q-num">Writing '+(i+1)+' of 4</div>'+
+      '<p class="q-text">Write in Korean: <b>“'+esc(w.prompt)+'”</b></p>'+
+      '<textarea class="kr" id="write'+i+'" placeholder="여기에 한국어로 쓰세요… (if you don\'t know, write: I don\'t know)" aria-label="Writing answer '+(i+1)+'">'+esc(state.write[i])+'</textarea>'+
+      '<p class="hint">Use Hangul if you can. Roman letters are okay if Hangul is hard — still try.</p></div>';
+  }).join("");
+  return '<section class="card"><h2>Writing <span class="kr">쓰기</span></h2>'+
+    '<p class="lede">Type the Korean sentence yourself. Small spelling mistakes are okay — we check if the important words are there.</p>'+
+    items+'</section>';
+};
+VIEWS.writing.bind=function(){
+  WRITING.forEach(function(_,i){
+    $("write"+i).addEventListener("input",function(e){ state.write[i]=e.target.value; updateNav(); });
+  });
+};
+
+VIEWS.serving = function(){
+  return '<section class="card"><h2>Serving Korean <span class="kr">서빙</span></h2>'+
+    '<p class="lede">Real restaurant situations. Choose what a good serving staff member says to the customer.</p>'+
+    mcHTML("serving", MC.serving, 30)+
+    '<div class="q"><div class="q-num">Serving — write it yourself</div>'+
+    '<p class="q-text">'+SERVING_WRITE.prompt+'</p>'+
+    '<textarea class="kr" id="servingWrite" placeholder="여기에 한국어로 쓰세요… (if you don\'t know, write: I don\'t know)" aria-label="Serving writing answer">'+esc(state.servingWrite)+'</textarea></div>'+
+    '</section>';
+};
+VIEWS.serving.bind=function(){
+  $("servingWrite").addEventListener("input",function(e){ state.servingWrite=e.target.value; updateNav(); });
+};
+
+VIEWS.speaking = function(){
+  var s=state.speak;
+  function radio(name,val,label,cur){
+    return '<button type="button" class="opt'+(cur===val?" sel":"")+'" data-self="'+name+'" data-val="'+val+'" aria-pressed="'+(cur===val)+'">'+
+      '<span class="key">'+(cur===val?"✓":"")+'</span><span>'+label+'</span></button>';
+  }
+  return '<section class="card"><h2>Speaking <span class="kr">말하기</span></h2>'+
+    '<p class="lede">Speak out loud in Korean, like talking to a real person. Press record, speak for about 30 seconds, then listen to yourself. If your phone writes your words automatically, you will see them in the box — you can fix them.</p>'+
+
+    '<div class="q"><div class="q-num">Speaking 1 — Introduce yourself</div>'+
+    '<div class="speak-box"><p class="prompt">Say in Korean, about 30 seconds:</p>'+
+    '<ul><li>Your name</li><li>Your country (Nepal)</li><li>Your university and major</li><li>One hobby</li></ul></div>'+
+    '<div class="rec-row"><button type="button" class="rec-btn" id="rec1"><span class="dot"></span><span>Record</span></button>'+
+    '<span class="rec-status" id="recStatus1"></span></div>'+
+    '<div id="audio1"></div>'+
+    '<label class="f" for="speakT1">Your words <small>Written automatically if your browser supports it. If not, type what you said — or leave empty and answer the questions below honestly.</small></label>'+
+    '<textarea class="kr" id="speakT1" placeholder="예: 안녕하세요. 저는 수만 사프코타입니다…">'+esc(s.t1)+'</textarea></div>'+
+
+    '<div class="q"><div class="q-num">Speaking 2 — Serving a customer</div>'+
+    '<div class="speak-box"><p class="prompt">A customer walks into your restaurant. Say in Korean:</p>'+
+    '<ul><li>Welcome greeting</li><li>Ask: how many people?</li><li>Ask: what would you like to order?</li></ul></div>'+
+    '<div class="rec-row"><button type="button" class="rec-btn" id="rec2"><span class="dot"></span><span>Record</span></button>'+
+    '<span class="rec-status" id="recStatus2"></span></div>'+
+    '<div id="audio2"></div>'+
+    '<label class="f" for="speakT2">Your words</label>'+
+    '<textarea class="kr" id="speakT2" placeholder="예: 어서 오세요…">'+esc(s.t2)+'</textarea></div>'+
+
+    '<div class="q"><div class="q-num">About your speaking — be honest</div>'+
+    '<p class="q-text">How was speaking for you?</p><div class="opts">'+
+      radio("fluency","smooth","I could speak without stopping much",s.fluency)+
+      radio("fluency","slow","I spoke slowly, with many pauses",s.fluency)+
+      radio("fluency","hard","It was very hard — only a few words",s.fluency)+
+      radio("fluency","cant","I could not speak in Korean yet",s.fluency)+
+    '</div>'+
+    '<p class="q-text" style="margin-top:20px">Did you need English words?</p><div class="opts">'+
+      radio("english","none","No, all Korean",s.english)+
+      radio("english","some","Yes, a few English words",s.english)+
+      radio("english","many","Yes, many English words",s.english)+
+    '</div>'+
+    '<p class="q-text" style="margin-top:20px">If a Korean customer speaks to you fast, you…</p><div class="opts">'+
+      radio("confidence","ok","Can understand and answer",s.confidence)+
+      radio("confidence","slow","Understand only if they speak slowly",s.confidence)+
+      radio("confidence","lost","Mostly cannot understand yet",s.confidence)+
+    '</div></div>'+
+  '</section>';
+};
+
+var recorder=null, recChunks=[], recStream=null, recog=null, recTimer=null, recStart=0;
+VIEWS.speaking.bind=function(){
+  $("speakT1").addEventListener("input",function(e){ state.speak.t1=e.target.value; });
+  $("speakT2").addEventListener("input",function(e){ state.speak.t2=e.target.value; });
+  stage.querySelectorAll("[data-self]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      state.speak[btn.getAttribute("data-self")]=btn.getAttribute("data-val");
+      render(false);
+    });
+  });
+  bindRecorder(1); bindRecorder(2);
+};
+function bindRecorder(n){
+  var btn=$("rec"+n), status=$("recStatus"+n);
+  if(!btn) return;
+  btn.addEventListener("click",function(){
+    if(recorder && recorder.state==="recording"){ stopRecording(); return; }
+    startRecording(n,btn,status);
+  });
+}
+function startRecording(n,btn,status){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  function begin(stream){
+    recChunks=[]; recStart=Date.now();
+    if(stream){
+      try{
+        recorder=new MediaRecorder(stream);
+        recorder.ondataavailable=function(e){ if(e.data.size) recChunks.push(e.data); };
+        recorder.onstop=function(){
+          var blob=new Blob(recChunks,{type:recorder.mimeType||"audio/webm"});
+          var url=URL.createObjectURL(blob);
+          var box=$("audio"+n);
+          if(box) box.innerHTML='<audio controls src="'+url+'"></audio><p class="hint">Listen to yourself. This recording stays on your phone only.</p>';
+          if(recStream){ recStream.getTracks().forEach(function(t){t.stop();}); recStream=null; }
+        };
+        recorder.start();
+      }catch(e){ recorder=null; }
+    }
+    if(SR){
+      try{
+        recog=new SR(); recog.lang="ko-KR"; recog.interimResults=true; recog.continuous=true;
+        recog.onresult=function(ev){
+          var text="";
+          for(var i=0;i<ev.results.length;i++) text+=ev.results[i][0].transcript;
+          var ta=$("speakT"+n);
+          if(ta){ ta.value=text; state.speak[n===1?"t1":"t2"]=text; }
+        };
+        recog.onerror=function(){};
+        recog.start();
+      }catch(e){ recog=null; }
+    }
+    btn.classList.add("recording");
+    btn.querySelector("span:last-child").textContent="Stop";
+    status.innerHTML='Recording… <span class="timer" id="recTimer">0:00</span> — speak now';
+    recTimer=setInterval(function(){
+      var el=$("recTimer"); if(!el) return;
+      var s=Math.floor((Date.now()-recStart)/1000);
+      el.textContent=Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);
+      if(s>=90) stopRecording();
+    },500);
+    btn.onclick=function(){ stopRecording(); };
+  }
+  if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      recStream=stream; begin(stream);
+    }).catch(function(){
+      status.textContent="Microphone is blocked. You can still speak out loud, then type what you said below.";
+      begin(null);
+    });
+  }else{
+    status.textContent="Recording is not supported here. Speak out loud, then type what you said below.";
+    begin(null);
+  }
+}
+function stopRecording(){
+  clearInterval(recTimer);
+  if(recog){ try{recog.stop();}catch(e){} recog=null; }
+  if(recorder && recorder.state==="recording"){ recorder.stop(); }
+  else if(recStream){ recStream.getTracks().forEach(function(t){t.stop();}); recStream=null; }
+  recorder=null;
+  render(false);
+}
+
+/* ============================== SCORING ============================== */
+function mcScore(section){
+  var list=MC[section], got=0;
+  list.forEach(function(item,i){ if(state.ans[section+"-"+i]===item.a) got++; });
+  return { got:got, total:list.length, pct:list.length?Math.round(got/list.length*100):0 };
+}
+function norm(s){ return String(s||"").toLowerCase().replace(/[\s.,!?~'"“”‘’]/g,""); }
+function writeScore(text, groups){
+  var t=norm(text);
+  if(!t || t.indexOf("dontknow")>-1 || t.indexOf("don'tknow")>-1) return 0;
+  var hit=0;
+  groups.forEach(function(g){
+    if(g.some(function(k){ return t.indexOf(norm(k))>-1; })) hit++;
+  });
+  return hit/groups.length; // 0, .5, 1
+}
+function keyHits(text, keys){
+  var t=norm(text), hit=0;
+  keys.forEach(function(k){ if(t.indexOf(norm(k))>-1) hit++; });
+  return hit;
+}
+function computeScores(){
+  var hangul=mcScore("hangul"), vocab=mcScore("vocab"), grammar=mcScore("grammar"),
+      reading=mcScore("reading"), listening=mcScore("listening"), servingMC=mcScore("serving");
+  var wSum=0; WRITING.forEach(function(w,i){ wSum+=writeScore(state.write[i],w.groups); });
+  var writingPct=Math.round(wSum/WRITING.length*100);
+  var servWrite=writeScore(state.servingWrite,SERVING_WRITE.groups);
+  var servingPct=Math.round((servingMC.got+servWrite)/(servingMC.total+1)*100);
+
+  // Speaking: transcript keywords (60%) + honest self-rating (40%)
+  var h1=keyHits(state.speak.t1,SPEAK1_KEYS), h2=keyHits(state.speak.t2,SPEAK2_KEYS);
+  var hasTranscript=(norm(state.speak.t1).length>2||norm(state.speak.t2).length>2);
+  var kwPct=Math.min(100, Math.round(((h1/5)+(h2/4))/2*100));
+  var selfMap={fluency:{smooth:100,slow:65,hard:35,cant:5},
+               english:{none:100,some:60,many:25},
+               confidence:{ok:100,slow:60,lost:20}};
+  var selfVals=[];
+  ["fluency","english","confidence"].forEach(function(k){
+    var v=state.speak[k]; if(v && selfMap[k][v]!==undefined) selfVals.push(selfMap[k][v]);
+  });
+  var selfPct=selfVals.length?Math.round(selfVals.reduce(function(a,b){return a+b;},0)/selfVals.length):null;
+  var speakingPct;
+  if(hasTranscript && selfPct!==null) speakingPct=Math.round(kwPct*0.6+selfPct*0.4);
+  else if(hasTranscript) speakingPct=kwPct;
+  else if(selfPct!==null) speakingPct=selfPct;
+  else speakingPct=0;
+
+  var readingSkill=Math.round((hangul.pct*0.4)+(reading.pct*0.6));
+  var grammarVocab=Math.round((vocab.pct+grammar.pct)/2);
+  var skills=[
+    { id:"reading",   name:"Reading 읽기",        pct:readingSkill,
+      detail:"Hangul "+hangul.got+"/"+hangul.total+" · Reading text "+reading.got+"/"+reading.total },
+    { id:"listening", name:"Listening 듣기",      pct:listening.pct,
+      detail:listening.got+"/"+listening.total+" correct" },
+    { id:"speaking",  name:"Speaking 말하기",     pct:speakingPct,
+      detail:hasTranscript?"From your spoken words + your honest answers":"From your honest answers (no transcript)" },
+    { id:"writing",   name:"Writing 쓰기",        pct:writingPct,
+      detail:"Typed Korean sentences" },
+    { id:"grammar",   name:"Grammar & Words 문법·단어", pct:grammarVocab,
+      detail:"Words "+vocab.got+"/"+vocab.total+" · Grammar "+grammar.got+"/"+grammar.total },
+    { id:"serving",   name:"Serving Korean 서빙", pct:servingPct,
+      detail:"Restaurant situations "+servingMC.got+"/"+servingMC.total+" + your own sentence" }
+  ];
+  var overall=Math.round(skills.reduce(function(a,s){return a+s.pct;},0)/skills.length);
+  return { skills:skills, overall:overall, hangul:hangul, vocab:vocab, grammar:grammar,
+           reading:reading, listening:listening, servingMC:servingMC,
+           writingPct:writingPct, speakingPct:speakingPct, hasTranscript:hasTranscript };
+}
+function levelOf(pct){
+  if(pct<25) return { name:"Starter · 시작 단계", note:"You are at the very beginning — and that is completely okay. This vacation, the goal is strong basics: Hangul, greetings, numbers, and the most-used serving sentences. Small daily study will change your level fast." };
+  if(pct<45) return { name:"Beginner 1 · 초급 1", note:"You know some basics from your first semester, but there are gaps. This vacation we fill the gaps first, then build serving Korean on top. TOPIK level 1 is a realistic vacation goal." };
+  if(pct<65) return { name:"Beginner 2 · 초급 2", note:"You have a real foundation. Now you need speed and confidence: listening to fast speech, speaking without translating in your head, and restaurant vocabulary. You are in TOPIK level 1–2 territory." };
+  if(pct<82) return { name:"Elementary · 중급 준비", note:"Stronger than you think. You can probably handle basic serving already. This vacation is about polish: polite customer language, fast listening, and handling unexpected questions calmly." };
+  return { name:"Intermediate Starter · 중급 시작", note:"Very good level for serving work. This vacation, aim higher: natural polite expressions, phone/order Korean, and TOPIK level 3 preparation alongside serving practice." };
+}
+function skillVerdict(pct){
+  if(pct>=80) return "Strong — keep it warm with light practice.";
+  if(pct>=60) return "Good base — needs speed and confidence practice.";
+  if(pct>=40) return "Growing — this needs regular focused study.";
+  if(pct>=20) return "Weak right now — this is a priority in your roadmap.";
+  return "Starting point — build this from the basics first.";
+}
+
+/* ============================== ROADMAP ============================== */
+function weeksUntilStart(){
+  if(!state.about.start) return null;
+  var start=new Date(state.about.start+"T00:00:00"), now=new Date();
+  var days=Math.round((start-now)/86400000);
+  if(days<=0) return null;
+  return Math.max(1, Math.round(days/7));
+}
+function roadmapHTML(sc){
+  var hours=parseInt(state.about.hours,10)||2;
+  var weeks=weeksUntilStart();
+  var sorted=sc.skills.slice().sort(function(a,b){return a.pct-b.pct;});
+  var weakest=sorted.slice(0,2), strongest=sorted[sorted.length-1];
+  var lvl=sc.overall;
+  var totalWeeks=weeks||10;
+
+  var phase1, phase2, phase3;
+  if(lvl<45){
+    phase1={ when:"Weeks 1–"+Math.max(2,Math.round(totalWeeks*0.3)), title:"Strong basics first",
+      items:["Hangul reading speed: read aloud 10 minutes daily until words feel automatic (받침 included).",
+        "Core grammar: 이에요/예요, 은/는, 이/가, 을/를, 에서, -아요/어요, past -았/었어요, -고 싶어요, -(으)ㄹ 수 있어요.",
+        "First 300 most-used words + numbers, money, time, days — you need these for orders and bills.",
+        "Learn 20 serving sentences by heart (greeting, menu, water, bill) and say them out loud every day."]};
+    phase2={ when:"Middle weeks", title:"Listening + speaking every day",
+      items:["Listen to beginner Korean dialogues daily; repeat after the speaker (shadowing) for 10 minutes.",
+        "Speak 5 minutes daily about your day in Korean — record on your phone, don't worry about mistakes.",
+        "Restaurant words: menu items, 맵다/짜다/달다, 반찬, 포장, 계산, 영수증, and polite -세요 / -드리겠습니다 forms.",
+        "Role-play serving with a friend or AI: greeting → order → extra 반찬 → bill, until it feels easy."]};
+    phase3={ when:"Last 2 weeks before semester", title:"Ready for real serving",
+      items:["Full serving role-plays: busy restaurant, fast customers, questions you don't know — practice “잠시만요, 확인해 드리겠습니다.”",
+        "Visit Korean restaurants and listen: how do staff greet, take orders, say goodbye? Copy their phrases.",
+        "Prepare your self-introduction for the boss: name, university, available days, Korean level — politely.",
+        "Final check: retake this test and compare your scores."]};
+  }else if(lvl<65){
+    phase1={ when:"Weeks 1–"+Math.max(2,Math.round(totalWeeks*0.3)), title:"Fill gaps, build speed",
+      items:["Review grammar you missed: -지만, -(으)ㄹ 거예요, -아/어 주세요, -(으)ㄹ 수 있어요, polite request forms.",
+        "Vocabulary: 500 words, focused on food, restaurant, money, time, and feelings (맵다, 짜다, 싱겁다…).",
+        "Reading aloud daily for speed — menus, signs, short texts.",
+        "Memorize 30 serving sentences, including polite -드리겠습니다 and 확인해 드리겠습니다 patterns."]};
+    phase2={ when:"Middle weeks", title:"Fast listening, brave speaking",
+      items:["Listening daily at natural speed; write what you hear (받아쓰기) 10 minutes.",
+        "Speaking: 10-minute daily monologue + serving role-plays with difficult customers.",
+        "Learn to handle: complaints, allergies (알레르기), spice level questions, waiting time (얼마나 기다려요?).",
+        "Watch Korean restaurant vlogs/dramas with Korean subtitles; steal real staff phrases."]};
+    phase3={ when:"Last 2 weeks before semester", title:"Job-ready polish",
+      items:["Mock interviews in Korean: why this restaurant, your schedule, your experience.",
+        "Real-world practice: order food, ask questions, and chat briefly with staff in Korean wherever you go.",
+        "Speed drills: numbers and prices until 계산 is automatic.",
+        "Retake this test — aim for 75%+ overall before applying."]};
+  }else{
+    phase1={ when:"Weeks 1–"+Math.max(2,Math.round(totalWeeks*0.3)), title:"Polish polite Korean",
+      items:["Customer honorifics: -시겠어요?, 드리겠습니다, 말씀해 주세요, and softening expressions.",
+        "Vocabulary expansion: ingredients, cooking methods, allergies, complaints, refunds (환불).",
+        "Listening: fast, noisy, real-life Korean — variety shows and restaurant scenes without subtitles."]};
+    phase2={ when:"Middle weeks", title:"Confidence under pressure",
+      items:["Role-play hard moments: angry customer, wrong order, long waiting time — stay polite and calm in Korean.",
+        "Phone Korean: taking reservations and takeout orders by phone.",
+        "TOPIK 2–3 study alongside serving practice to raise your overall level."]};
+    phase3={ when:"Last 2 weeks before semester", title:"Apply with confidence",
+      items:["Prepare a strong Korean self-introduction and apply to restaurants near Gachon University.",
+        "Visit target restaurants as a customer first; note their menu words.",
+        "Retake this test and aim for 85%+."]};
+  }
+
+  // daily plan by hours
+  var mins=hours*60;
+  var weakNames=weakest.map(function(s){return s.name.split(" ")[0];}).join(" + ");
+  var blocks=[
+    ["Words & grammar", Math.round(mins*0.3), "New words with example sentences; review yesterday's words first."],
+    ["Listening", Math.round(mins*0.25), "Dialogues + shadowing out loud. Never only read — always hear it."],
+    ["Speaking", Math.round(mins*0.25), "Serving role-play + talk about your day. Record and listen once."],
+    ["Focus: "+weakNames, Math.max(10,mins-Math.round(mins*0.3)-Math.round(mins*0.25)-Math.round(mins*0.25)),
+      "Your two weakest skills from this test get extra time every day."]
+  ];
+  var dayRows=blocks.map(function(b){
+    return "<tr><td>"+b[1]+" min</td><td><b>"+esc(b[0])+"</b><br><span style='color:var(--muted)'>"+esc(b[2])+"</span></td></tr>";
+  }).join("");
+
+  var phrases=[
+    ["어서 오세요!","Welcome!"],["몇 분이세요?","How many people?"],
+    ["이쪽으로 앉으세요.","Please sit this way."],["메뉴판 여기 있습니다.","Here is the menu."],
+    ["주문하시겠어요?","Would you like to order?"],["네, 바로 가져다드리겠습니다.","Yes, I'll bring it right away."],
+    ["조금만 기다려 주세요.","Please wait a moment."],["잠시만요, 확인해 드리겠습니다.","One moment, I'll check for you."],
+    ["맛있게 드세요!","Enjoy your meal!"],["더 필요하신 거 있으세요?","Do you need anything else?"],
+    ["카드세요, 현금이세요?","Card or cash?"],["감사합니다. 또 오세요!","Thank you. Please come again!"]
+  ];
+  var phraseHTML=phrases.map(function(p){
+    return '<div class="phrase"><div class="p-kr kr">'+esc(p[0])+'</div><div class="p-en">'+esc(p[1])+'</div></div>';
+  }).join("");
+
+  return '<section class="card"><h2>Your vacation roadmap <span class="kr">로드맵</span></h2>'+
+    '<p class="lede">'+(weeks? "You have about <b>"+weeks+" weeks</b> until next semester. " : "")+
+    'Studying <b>'+hours+' hour'+(hours>1?"s":"")+' a day</b>, this plan takes you from today\'s level to serving-ready. '+
+    'Your strongest skill is <b>'+esc(strongest.name)+'</b>; your roadmap gives extra time to <b>'+esc(weakNames)+'</b>.</p>'+
+    [phase1,phase2,phase3].map(function(p){
+      return '<div class="phase"><div class="phase-head"><span class="when">'+esc(p.when)+'</span><h3>'+esc(p.title)+'</h3></div>'+
+        '<ul>'+p.items.map(function(i){return "<li>"+esc(i)+"</li>";}).join("")+'</ul></div>';
+    }).join("")+
+    '<div class="phase"><div class="phase-head"><span class="when">Every day</span><h3>Your daily study plan ('+hours+'h)</h3></div>'+
+    '<table class="day">'+dayRows+'</table>'+
+    '<p>One rest day per week is fine. Short and daily beats long and rare — 20 good minutes every day is better than 3 hours once a week.</p></div>'+
+    '<div class="phase"><div class="phase-head"><span class="when">Memorize first</span><h3>12 serving sentences to own</h3></div>'+
+    '<p>Say each one out loud 5 times a day until your mouth knows them without thinking.</p>'+
+    '<div class="phrase-grid">'+phraseHTML+'</div></div>'+
+  '</section>';
+}
+
+/* ============================== RESULT VIEW ============================== */
+function reviewHTML(){
+  var rows=[];
+  function mcRows(section,label){
+    MC[section].forEach(function(item,i){
+      var sel=state.ans[section+"-"+i];
+      var ok=sel===item.a;
+      var your=sel===undefined?"(no answer)":(sel===4?DUNNO:item.opts[sel]);
+      var extra=section==="listening"?' <span class="kr">“'+esc(item.say)+'”</span>':'';
+      rows.push('<div class="rev"><span class="mark '+(ok?"ok":"no")+'">'+(ok?"✓":"✗")+'</span> '+
+        '<b>'+label+' '+(i+1)+'.</b>'+extra+'<br><span class="ans">Your answer: <b>'+esc(your)+'</b>'+
+        (ok?"":' · Correct: <b>'+esc(item.opts[item.a])+'</b>')+'</span></div>');
+    });
+  }
+  mcRows("hangul","Hangul"); mcRows("vocab","Vocabulary"); mcRows("grammar","Grammar");
+  mcRows("reading","Reading"); mcRows("listening","Listening"); mcRows("serving","Serving");
+  WRITING.forEach(function(w,i){
+    var s=writeScore(state.write[i],w.groups);
+    rows.push('<div class="rev"><span class="mark '+(s===1?"ok":s>0?"part":"no")+'">'+(s===1?"✓":s>0?"◐":"✗")+'</span> '+
+      '<b>Writing '+(i+1)+'.</b> “'+esc(w.prompt)+'”<br><span class="ans">Your answer: <b class="kr">'+esc(state.write[i]||"(empty)")+
+      '</b> · Model answer: <b class="kr">'+esc(w.model)+'</b></span></div>');
+  });
+  var ss=writeScore(state.servingWrite,SERVING_WRITE.groups);
+  rows.push('<div class="rev"><span class="mark '+(ss===1?"ok":ss>0?"part":"no")+'">'+(ss===1?"✓":ss>0?"◐":"✗")+'</span> '+
+    '<b>Serving writing.</b><br><span class="ans">Your answer: <b class="kr">'+esc(state.servingWrite||"(empty)")+
+    '</b> · Model answer: <b class="kr">'+esc(SERVING_WRITE.model)+'</b></span></div>');
+  return '<details class="review"><summary>See all answers &amp; correct answers</summary>'+rows.join("")+'</details>';
+}
+
+VIEWS.result=function(){
+  var sc=computeScores(), lvl=levelOf(sc.overall);
+  var sorted=sc.skills.slice().sort(function(a,b){return a.pct-b.pct;});
+  var weakest=sorted.slice(0,2), strongest=sorted[sorted.length-1];
+  var circ=2*Math.PI*74, filled=circ*sc.overall/100;
+  var skillHTML=sc.skills.map(function(s){
+    var color=s.pct>=60?"var(--good)":s.pct>=40?"var(--blue)":"var(--red)";
+    return '<div class="skill"><div class="skill-top"><b>'+esc(s.name)+'</b><span>'+s.pct+'% · '+esc(s.detail)+'</span></div>'+
+      '<div class="bar"><i style="width:'+s.pct+'%;background:'+color+'"></i></div>'+
+      '<div class="verdict">'+skillVerdict(s.pct)+'</div></div>';
+  }).join("");
+
+  return '<section class="card"><div class="score-hero">'+
+    '<h2 style="margin-bottom:2px">수고했어요, '+esc((state.about.name||"Suman").split(" ")[0])+'! 🎉</h2>'+
+    '<p class="lede" style="margin-bottom:0">You finished the test. Here is your real level today:</p>'+
+    '<div class="ring"><svg width="168" height="168" viewBox="0 0 168 168">'+
+      '<circle cx="84" cy="84" r="74" fill="none" stroke="var(--line)" stroke-width="14"/>'+
+      '<circle cx="84" cy="84" r="74" fill="none" stroke="url(#grad)" stroke-width="14" stroke-linecap="round" '+
+        'stroke-dasharray="'+filled.toFixed(1)+' '+circ.toFixed(1)+'"/>'+
+      '<defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">'+
+      '<stop offset="0%" stop-color="#e23a3a"/><stop offset="100%" stop-color="#2f6fe4"/></linearGradient></defs></svg>'+
+      '<div class="center"><div class="pct">'+sc.overall+'%</div><div class="of">OVERALL</div></div></div>'+
+    '<div><span class="level-badge">'+esc(lvl.name)+'</span></div>'+
+    '<p class="level-note">'+esc(lvl.note)+'</p></div>'+
+    '<div style="margin-top:14px">'+skillHTML+'</div>'+
+    '<div class="focus-grid">'+
+      '<div class="focus good"><b>💪 Your strength</b>'+esc(strongest.name)+' ('+strongest.pct+'%) — keep using it, it will pull your other skills up.</div>'+
+      '<div class="focus weak"><b>🎯 Focus this vacation</b>'+weakest.map(function(s){return esc(s.name)+" ("+s.pct+"%)";}).join(" and ")+
+      ' — your roadmap below gives these extra daily time.</div>'+
+    '</div></section>'+
+    roadmapHTML(sc)+
+    '<section class="card"><div class="send-box">'+
+      '<h3>📩 Send your result to Yuwaraj</h3>'+
+      '<p>Tap the green button and your answers will go directly to Yuwaraj. You can also copy your result as a backup.</p>'+
+      '<div class="send-actions">'+
+        '<button type="button" class="primary-btn" id="submitBtn">✅ Submit directly to Yuwaraj</button>'+
+        '<button type="button" class="ghost-btn" id="copyBtn">Copy my result</button>'+
+        '<button type="button" class="ghost-btn" id="downloadBtn">Download as file</button>'+
+        '<button type="button" class="ghost-btn" id="retakeBtn">Retake test</button>'+
+      '</div><p class="hint" id="copyNote" role="status"></p>'+
+    '</div>'+reviewHTML()+'</section>';
+};
+var BACKEND_URL="https://script.google.com/macros/s/AKfycbxsOFEr8Z7CanI65zau-7ICowh7ROuTSoayyUKy4ukTYdAGo0dGC03A94fRF5PtkaT6/exec";
+function submitToYuwaraj(){
+  var btn=$("submitBtn"), note=$("copyNote");
+  if(state.backendSent){ note.textContent="✅ Already submitted to Yuwaraj."; return; }
+  btn.disabled=true; btn.textContent="Sending…";
+  var sc=computeScores(), lvl=levelOf(sc.overall);
+  var payload={
+    name:(state.about.name||"Suman Sapkota"),
+    level:lvl.name,
+    score:sc.overall+"%",
+    result:resultText(),
+    answers:state
+  };
+  fetch(BACKEND_URL,{
+    method:"POST",
+    mode:"no-cors",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(payload)
+  }).then(function(){
+    state.backendSent=true;
+    btn.textContent="✅ Submitted to Yuwaraj";
+    note.textContent="✅ Done! Your answers were sent directly to Yuwaraj.";
+  }).catch(function(){
+    btn.disabled=false; btn.textContent="✅ Submit directly to Yuwaraj";
+    note.textContent="⚠️ Sending failed. Check internet and tap Submit again, or copy your result and send it manually.";
+  });
+}
+VIEWS.result.bind=function(){
+  $("submitBtn").addEventListener("click",submitToYuwaraj);
+  $("copyBtn").addEventListener("click",function(){
+    var text=resultText();
+    function done(){ $("copyNote").textContent="✅ Copied! Now paste it and send it to Yuwaraj."; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text); done(); });
+    }else{ fallbackCopy(text); done(); }
+  });
+  $("downloadBtn").addEventListener("click",function(){
+    var blob=new Blob([resultText()],{type:"text/plain;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="suman-korean-level-test-result.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  $("retakeBtn").addEventListener("click",function(){
+    state.ans={}; state.write=["","","",""]; state.servingWrite="";
+    state.plays=[0,0,0,0,0];
+    state.speak={t1:"",t2:"",fluency:"",english:"",confidence:""};
+    state.finished=false; state.backendSent=false; state.step=0; render(true);
+  });
+};
+function fallbackCopy(text){
+  var ta=document.createElement("textarea");
+  ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  ta.remove();
+}
+function resultText(){
+  var sc=computeScores(), lvl=levelOf(sc.overall), a=state.about;
+  var topikMap={never:"Never took TOPIK","1":"TOPIK level 1","2":"TOPIK level 2","3":"TOPIK level 3+",
+                took:"Took TOPIK, level unknown"};
+  var hangulMap={fast:"Reads Hangul fast",slow:"Reads Hangul slowly",some:"Knows only some Hangul letters",no:"Cannot read Hangul yet"};
+  var lines=[];
+  lines.push("🇰🇷 SUMAN KOREAN LEVEL TEST RESULT");
+  lines.push("Name: "+(a.name||"Suman Sapkota"));
+  lines.push("Overall: "+sc.overall+"% — "+lvl.name);
+  lines.push("");
+  sc.skills.forEach(function(s){ lines.push("• "+s.name+": "+s.pct+"% ("+s.detail+")"); });
+  lines.push("");
+  lines.push("TOPIK: "+(topikMap[a.topik]||a.topik));
+  lines.push("Hangul reading (self): "+(hangulMap[a.hangulSelf]||a.hangulSelf));
+  lines.push("Study time in vacation: "+a.hours+" hour(s)/day");
+  lines.push("Next semester starts: "+(a.start||"not given"));
+  lines.push("");
+  lines.push("✍️ Writing answers:");
+  WRITING.forEach(function(w,i){ lines.push((i+1)+". "+w.prompt+" → "+(state.write[i]||"(empty)")); });
+  lines.push("Serving sentence → "+(state.servingWrite||"(empty)"));
+  lines.push("");
+  lines.push("🎤 Speaking 1 (self-introduction): "+(state.speak.t1||"(no transcript)"));
+  lines.push("🎤 Speaking 2 (serving): "+(state.speak.t2||"(no transcript)"));
+  lines.push("Speaking self-check: fluency="+(state.speak.fluency||"-")+
+             ", English needed="+(state.speak.english||"-")+
+             ", fast customer="+(state.speak.confidence||"-"));
+  lines.push("");
+  lines.push("Please make my vacation roadmap from this result. Goal: start serving work next semester.");
+  return lines.join("\n");
+}
+
+/* ============================== NAVIGATION ============================== */
+function stepAnswered(){
+  var id=STEPS[state.step].id;
+  if(id==="serving") return { n:answeredIn("serving",MC.serving)+(state.servingWrite.trim()?1:0), total:5 };
+  if(MC[id]) return { n:answeredIn(id,MC[id]), total:MC[id].length };
+  if(id==="writing") return { n:state.write.filter(function(w){return w.trim();}).length, total:4 };
+  if(id==="speaking") return { n:(state.speak.fluency?1:0)+(state.speak.english?1:0)+(state.speak.confidence?1:0), total:3 };
+  return null;
+}
+function updateNav(){
+  var id=STEPS[state.step].id;
+  $("stepName").textContent=STEPS[state.step].name;
+  $("stepCount").textContent="Step "+(state.step+1)+" of "+STEPS.length;
+  $("progressFill").style.width=Math.round(state.step/(STEPS.length-1)*100)+"%";
+  var dots=$("stepDots");
+  dots.innerHTML=STEPS.map(function(s,i){
+    var cls=i===state.step?"now":(i<state.step?"done":"");
+    return '<button type="button" class="'+cls+'" data-goto="'+i+'" '+(i===state.step?'aria-current="step"':"")+'>'+
+      (i<state.step?"✓ ":"")+esc(s.short)+'</button>';
+  }).join("");
+  dots.querySelectorAll("[data-goto]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var target=parseInt(b.getAttribute("data-goto"),10);
+      if(target===STEPS.length-1 && !state.finished) return;
+      state.step=target; render(true);
+    });
+  });
+  $("backBtn").disabled=state.step===0;
+  var next=$("nextBtn");
+  if(id==="start") next.textContent="Start the test →";
+  else if(id==="speaking") next.textContent="See my result & roadmap 🎉";
+  else if(id==="result") next.textContent="↑ Back to top";
+  else next.textContent="Next →";
+  var ans=stepAnswered();
+  $("answeredNote").textContent=ans? ans.n+" of "+ans.total+" answered" : "";
+}
+function render(scroll){
+  var id=STEPS[state.step].id;
+  document.querySelector(".hero").classList.toggle("compact", state.step>0);
+  stage.innerHTML=VIEWS[id]();
+  bindMC();
+  if(VIEWS[id].bind) VIEWS[id].bind();
+  updateNav();
+  if(scroll) window.scrollTo({top:0,behavior:"smooth"});
+}
+$("backBtn").addEventListener("click",function(){
+  if(state.step>0){ state.step--; render(true); }
+});
+$("nextBtn").addEventListener("click",function(){
+  var id=STEPS[state.step].id;
+  if(id==="result"){ window.scrollTo({top:0,behavior:"smooth"}); return; }
+  if(id==="speaking") state.finished=true;
+  if(state.step<STEPS.length-1){ state.step++; render(true); }
+});
+render(false);
+</script>
+</body>
+</html>
