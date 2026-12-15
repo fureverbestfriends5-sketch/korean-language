@@ -16,22 +16,22 @@
 <script>
 const sents=[];DAYS.forEach(d=>{if(d.week===2)d.sents.forEach(s=>sents.push(s))});
 const qs=[0,3,7,10,14,17,21,24,28,31].map(x=>sents[x%sents.length]); const ans={};
-qs.innerHTML=qs.map((s,i)=>{let others=sents.filter(x=>x[1]!==s[1]);
+document.getElementById('qs').innerHTML=qs.map((s,i)=>{let others=sents.filter(x=>x[1]!==s[1]);
  let opts=shuffleSeed([[s[1],1],[others[(i*3)%others.length][1],0],[others[(i*3+5)%others.length][1],0]],2*100+i);
- return '<div class="sent"><b>Question '+(i+1)+' of 5</b><p>What does <span class="kr">'+esc(s[0])+'</span> mean?</p>'+
+ return '<div class="sent"><b>Question '+(i+1)+' of 10</b><p>What does <span class="kr">'+esc(s[0])+'</span> mean?</p>'+
  opts.map(o=>'<button class="ghost" onclick="pick('+i+','+o[1]+',this)">'+esc(o[0])+'</button>').join('')+'<div id="fb'+i+'"></div></div>'}).join('');
-function pick(i,j,btn){ans[i]=j;document.getElementById('fb'+i).innerHTML=(j===0?'✅ Correct!':'❌ Wrong. Correct: <b>'+esc(qs[i][1])+'</b> — because '+esc(qs[i][0])+' means that in polite customer Korean.')+'<br><b>Reason:</b> Polite customer Korean meaning above.<div><b>Similar question</b><br>Say it 3 times: <span class="kr">'+esc(qs[i][0])+'</span> <button class="ghost" onclick="speak(qs['+i+'][0])">🔊 Listen</button></div>'}
+function pick(i,j,btn){ans[i]=j;document.getElementById('fb'+i).innerHTML=(j===1?'✅ Correct!':'❌ Wrong. Correct: <b>'+esc(qs[i][1])+'</b> — because '+esc(qs[i][0])+' means that in polite customer Korean.')+'<br><b>Reason:</b> Polite customer Korean meaning above.<div><b>Similar question</b><br>Say it 3 times: <span class="kr">'+esc(qs[i][0])+'</span> <button class="ghost" onclick="speak(qs['+i+'][0])">🔊 Listen</button></div>'}
 writePrompt.innerHTML='Write in Korean: <b>'+esc(qs[0][1])+'</b>';
 rec.onclick=()=>record(rec,recStatus,speak);
 const modelText=qs.map(s=>s[0]).join(' ');
-model.onclick=()=>{modelBox.innerHTML='<div class="card"><b>Correct speaking answer:</b><p class="kr">'+esc(modelText)+'</p><button onclick="speak(modelText)">🔊 Listen</button><button id="fill">✍️ Write correct speaking answer for me</button></div>';speak(modelText);fill.onclick=()=>speak.value=modelText;};
-function analyse(){let score=qs.filter((_,i)=>ans[i]===0).length;let wok=norm(write.value)===norm(qs[0][0]);
+model.onclick=()=>{modelBox.innerHTML='<div class="card"><b>Correct speaking answer:</b><p class="kr">'+esc(modelText)+'</p><button onclick="speak(modelText)">🔊 Listen</button></div>';speak(modelText);};
+function analyse(){let score=qs.filter((_,i)=>ans[i]===1).length;let wok=norm(write.value)===norm(qs[0][0]);
  analysis.innerHTML='<div class="card"><h3>Week 2 analysis: '+score+'/10 meaning, writing '+(wok?'✅ correct':'✏️ correct: <b class="kr">'+esc(qs[0][0])+'</b>')+'</h3><ul>'+
- qs.map((s,i)=>'<li>'+(ans[i]===0?'✅':'❌')+' <span class="kr">'+esc(s[0])+'</span> = '+esc(s[1])+'<div><b>Related question</b><br>Use it in speaking today.</div></li>').join('')+
- '</ul><p><b>Suggestion:</b> '+(score===5&&wok?'Excellent — ready for next week.':'Review wrong sentences, say each 10 times, then submit.')+'</p></div>';
+ qs.map((s,i)=>'<li>'+(ans[i]===1?'✅':'❌')+' <span class="kr">'+esc(s[0])+'</span> = '+esc(s[1])+'<div><b>Related question</b><br>Use it in speaking today.</div></li>').join('')+
+ '</ul><p><b>Suggestion:</b> '+(score>=8&&wok?'Excellent — ready for next week.':'Review wrong sentences, say each 10 times, then submit.')+'</p></div>';
  return {score,wok}}
 analyseBtn=document.getElementById('analyse');analyseBtn.onclick=analyse;
 document.getElementById('submit').onclick=function(){let a=analyse();
- let result='🇰🇷 SUMAN KOREAN — WEEK 2 TEST RECORD\nLevel 2\nMeaning: '+a.score+'/5\nWriting: '+(write.value||'(empty)')+' | correct: '+qs[0][0]+'\nSpeaking: '+(speak.value||'(empty)');
+ let result='🇰🇷 SUMAN KOREAN — WEEK 2 TEST RECORD\nLevel 2\nMeaning: '+a.score+'/10\nWriting: '+(write.value||'(empty)')+' | correct: '+qs[0][0]+'\nSpeaking: '+(speak.value||'(empty)');
  submitRecord('Suman Sapkota — Week 2 Test','Week 2 Test Level 2',Math.round(a.score/10*100)+'%',result,{week:2},this,note);};
 </script></main></body></html>
