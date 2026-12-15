@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocabulary — Suman Korean</title><link rel="stylesheet" href="assets/style.css"></head><body>
+<header><h1>🇰🇷 Suman Korean</h1><p>Restaurant serving + overall Korean · 2 hours/day · 2 months</p>
+<nav class="nav"><a href="index.html">🏠 Hub</a><a href="index.html#lessons">📚 Daily Lessons</a><a href="index.html#tests">📝 Weekly Tests</a><a href="level-test.html">🎯 Level Test</a><a href="roadmap.html">🗺️ Roadmap</a><a href="vocabulary.html">🃏 Vocabulary</a><a href="grammar.html">🧩 Grammar</a><a href="listening.html">🎧 Listening</a><a href="hangul.html">🔡 Hangul</a><a href="progress.html">📈 Progress</a></nav></header>
+<main><section class="card"><h2>🃏 Vocabulary flashcards</h2><p>Tap card to flip. Listen and say out loud.</p><div id="card" class="card" style="text-align:center;cursor:pointer"></div>
+<button id="next">Next card →</button> <button class="ghost" id="listen">🔊 Listen</button></section>
+<script>let all=[];DAYS.forEach(d=>d.sents.forEach(s=>all.push(s)));let i=0,flip=false;
+function show(){card.innerHTML=flip?'<p>'+esc(all[i][1])+'</p>':'<p class="kr" style="font-size:34px">'+esc(all[i][0])+'</p><p class="small">Tap to see meaning</p>'}
+card.onclick=()=>{flip=!flip;show()};next.onclick=()=>{i=(i+1)%all.length;flip=false;show()};listen.onclick=()=>speak(all[i][0]);show();</script></main><script src="assets/data.js"></script><script src="assets/app.js"></script></body></html>

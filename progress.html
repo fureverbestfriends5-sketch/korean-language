@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progress — Suman Korean</title><link rel="stylesheet" href="assets/style.css"></head><body>
+<header><h1>🇰🇷 Suman Korean</h1><p>Restaurant serving + overall Korean · 2 hours/day · 2 months</p>
+<nav class="nav"><a href="index.html">🏠 Hub</a><a href="index.html#lessons">📚 Daily Lessons</a><a href="index.html#tests">📝 Weekly Tests</a><a href="level-test.html">🎯 Level Test</a><a href="roadmap.html">🗺️ Roadmap</a><a href="vocabulary.html">🃏 Vocabulary</a><a href="grammar.html">🧩 Grammar</a><a href="listening.html">🎧 Listening</a><a href="hangul.html">🔡 Hangul</a><a href="progress.html">📈 Progress</a></nav></header>
+<main><section class="card"><h2>📈 My progress</h2><div id="prog"></div>
+<p>Records also submit directly to Yuwaraj. Keep daily streak: one Day lesson every day, Weekly Test after each week.</p></section>
+<script>let done=[];try{done=JSON.parse(localStorage.getItem('sumanDone')||'[]')}catch(e){}
+prog.innerHTML='<p><b>Completed on this phone:</b> '+(done.length?esc(done.join(', ')):'none yet — start Day 1 today')+'</p>';</script></main><script src="assets/data.js"></script><script src="assets/app.js"></script></body></html>
