@@ -457,6 +457,23 @@ function answeredIn(section, list){
 /* ============================== STEP VIEWS ============================== */
 var VIEWS = {};
 
+function day1HTML(){
+  return '<div class="phase"><div class="phase-head"><span class="when">Day 1</span><h3>Start speaking today 🎤</h3></div>'+
+  '<p><b>Goal today:</b> say sentences out loud, do not only read silently. Total about 2 hours, with breaks.</p>'+
+  '<ul>'+
+  '<li><b>30 min — 4 sentences:</b> say each one 10 times, then type it with the Korean keyboard.<br>'+
+  '<span class="kr">물 주세요.</span> Please give me water. · <span class="kr">얼마예요?</span> How much is this?<br>'+
+  '<span class="kr">저는 학생이에요.</span> I am a student. · <span class="kr">이해 못 해요. 천천히 말해 주세요.</span> I don\'t understand. Please speak slowly.</li>'+
+  '<li><b>30 min — First 5 serving sentences:</b> <span class="kr">어서 오세요!</span> Welcome! · <span class="kr">몇 분이세요?</span> How many people? · '+
+  '<span class="kr">메뉴판 여기 있습니다.</span> Here is the menu. · <span class="kr">주문하시겠어요?</span> Would you like to order? · '+
+  '<span class="kr">조금만 기다려 주세요.</span> Please wait a moment.</li>'+
+  '<li><b>30 min — Self-introduction:</b> practice and record 30 seconds in Korean.<br>'+
+  '<span class="kr">안녕하세요. 저는 수만 사포타입니다. 네팔에서 왔어요. 가천대학교에서 컴퓨터공학을 공부해요. 지금 식당 주방에서 일해요. 서빙도 배우고 싶어요. 감사합니다.</span></li>'+
+  '<li><b>20 min — At work:</b> use one sentence for real today — greet a coworker or customer in Korean.</li>'+
+  '<li><b>10 min — Review:</b> say all 9 sentences once without looking. Send your recording to Yuwaraj.</li>'+
+  '</ul></div>';
+}
+
 VIEWS.start = function(){
   var a = state.about;
   return '<section class="card">'+
@@ -467,7 +484,7 @@ VIEWS.start = function(){
       '<li><span class="n">2</span><span>If you don\'t know, choose <b>“I don\'t know.”</b> That is a helpful answer, not a wrong answer.</span></li>'+
       '<li><span class="n">3</span><span>For listening, you can hear each sentence <b>3 times</b>. Use earphones if you can.</span></li>'+
       '<li><span class="n">4</span><span>For speaking, speak out loud in Korean. Don\'t read from a translator.</span></li>'+
-    '</ul>'+
+    '</ul>'+day1HTML()+
     '<label class="f" for="fName">Your name</label>'+
     '<input type="text" id="fName" value="'+esc(a.name)+'" autocomplete="name">'+
     '<div class="grid2">'+
@@ -923,6 +940,7 @@ function roadmapHTML(sc){
     '<li><b>5–7 months — Overall medium speaking (early TOPIK 3):</b> daily conversation, past/future plans, opinions, problems, university and life topics — not only restaurant Korean.</li>'+
     '</ul>'+
     '<p><b>Study split:</b> 70% restaurant Korean (customers, boss, kitchen, phone, payment, problems) + 30% overall Korean (grammar and daily speaking for medium level). Speak Korean with coworkers and customers every shift — silent kitchen work alone will not build serving speaking.</p></div>'+
+    day1HTML()+
     '<div class="phase"><div class="phase-head"><span class="when">Every day</span><h3>Your daily study plan ('+hours+'h)</h3></div>'+
     '<table class="day">'+dayRows+'</table>'+
     '<p>One rest day per week is fine. Short and daily beats long and rare — 20 good minutes every day is better than 3 hours once a week.</p></div>'+
