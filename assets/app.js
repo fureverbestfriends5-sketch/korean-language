@@ -200,3 +200,11 @@ function duoSetup(){if(typeof day==='undefined'||!day.sents)return;let host=docu
  document.getElementById('tapCheck').onclick=()=>{let ok=out.join(' ')===pairs[0][0];document.getElementById('tapFb').textContent=ok?'✅ Sentence milyo! +10 XP':'❌ Milena. Sahi: '+pairs[0][0];if(ok)xpAdd(10)};
  let sub=document.getElementById('submit');if(sub)sub.addEventListener('click',function(e){let sp=document.getElementById('speak');if(sp&&!sp.value.trim()){e.stopImmediatePropagation();e.preventDefault();alert('🎙️ Speaking empty chha. Pahila record gara / boleko lekha, ani matra submit huncha. Day pass garna speaking chahinchha.')}},true);}
 document.addEventListener('DOMContentLoaded',function(){setTimeout(duoSetup,500)});
+function extraHide(){let box=document.getElementById('extraBox');if(!box||box.dataset.fixed)return;box.dataset.fixed=1;
+ box.querySelectorAll('.sent').forEach(function(card,i){let label=i<3?'🗣️ Customer says — bujhne':'🌍 Outside life';
+  card.childNodes[0].textContent=label+' ';
+  card.querySelectorAll('.kr,.rom').forEach(e=>e.style.display='none');
+  let btn=document.createElement('button');btn.className='ghost';btn.textContent='👁 Show Korean + roman';
+  btn.onclick=function(){let hid=card.querySelector('.kr').style.display==='none';card.querySelectorAll('.kr,.rom').forEach(e=>e.style.display=hid?'':'none');btn.textContent=hid?'🙈 Hide Korean + roman':'👁 Show Korean + roman'};
+  card.appendChild(btn)})}
+document.addEventListener('DOMContentLoaded',function(){setTimeout(extraHide,600);setTimeout(extraHide,1500)});
