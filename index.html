@@ -986,15 +986,44 @@ VIEWS.result=function(){
     roadmapHTML(sc)+
     '<section class="card"><div class="send-box">'+
       '<h3>📩 Send your result to Yuwaraj</h3>'+
-      '<p>Copy your full result and send it to Yuwaraj. Then we will check it together and start your vacation study plan step by step.</p>'+
+      '<p>Tap the green button and your answers will go directly to Yuwaraj. You can also copy your result as a backup.</p>'+
       '<div class="send-actions">'+
-        '<button type="button" class="primary-btn" id="copyBtn">Copy my result</button>'+
+        '<button type="button" class="primary-btn" id="submitBtn">✅ Submit directly to Yuwaraj</button>'+
+        '<button type="button" class="ghost-btn" id="copyBtn">Copy my result</button>'+
         '<button type="button" class="ghost-btn" id="downloadBtn">Download as file</button>'+
         '<button type="button" class="ghost-btn" id="retakeBtn">Retake test</button>'+
       '</div><p class="hint" id="copyNote" role="status"></p>'+
     '</div>'+reviewHTML()+'</section>';
 };
+var BACKEND_URL="https://script.google.com/macros/s/AKfycbxsOFEr8Z7CanI65zau-7ICowh7ROuTSoayyUKy4ukTYdAGo0dGC03A94fRF5PtkaT6/exec";
+function submitToYuwaraj(){
+  var btn=$("submitBtn"), note=$("copyNote");
+  if(state.backendSent){ note.textContent="✅ Already submitted to Yuwaraj."; return; }
+  btn.disabled=true; btn.textContent="Sending…";
+  var sc=computeScores(), lvl=levelOf(sc.overall);
+  var payload={
+    name:(state.about.name||"Suman Sapkota"),
+    level:lvl.name,
+    score:sc.overall+"%",
+    result:resultText(),
+    answers:state
+  };
+  fetch(BACKEND_URL,{
+    method:"POST",
+    mode:"no-cors",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(payload)
+  }).then(function(){
+    state.backendSent=true;
+    btn.textContent="✅ Submitted to Yuwaraj";
+    note.textContent="✅ Done! Your answers were sent directly to Yuwaraj.";
+  }).catch(function(){
+    btn.disabled=false; btn.textContent="✅ Submit directly to Yuwaraj";
+    note.textContent="⚠️ Sending failed. Check internet and tap Submit again, or copy your result and send it manually.";
+  });
+}
 VIEWS.result.bind=function(){
+  $("submitBtn").addEventListener("click",submitToYuwaraj);
   $("copyBtn").addEventListener("click",function(){
     var text=resultText();
     function done(){ $("copyNote").textContent="✅ Copied! Now paste it and send it to Yuwaraj."; }
@@ -1013,7 +1042,7 @@ VIEWS.result.bind=function(){
     state.ans={}; state.write=["","","",""]; state.servingWrite="";
     state.plays=[0,0,0,0,0];
     state.speak={t1:"",t2:"",fluency:"",english:"",confidence:""};
-    state.finished=false; state.step=0; render(true);
+    state.finished=false; state.backendSent=false; state.step=0; render(true);
   });
 };
 function fallbackCopy(text){
