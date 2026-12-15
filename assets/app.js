@@ -174,3 +174,11 @@ function lockCheck(){let p=location.pathname;let m=p.match(/lessons\/day-(\d+)\.
  document.querySelectorAll('a.day,a.test').forEach(a=>{let h=a.getAttribute('href')||'';let dm=h.match(/day-(\d+)/),tm=h.match(/week-(\d+)/);let req=dm?+dm[1]-1:(tm?+tm[1]*7:0);
   if(req>0&&dayScore(req)<80){a.style.opacity=.45;a.innerHTML='🔒 '+a.innerHTML+'<br><small>Finish Day '+req+' with 80%+ first</small>';a.addEventListener('click',e=>{e.preventDefault();alert('🔒 Locked. First finish Day '+req+' with 80% or more.')})}})}
 document.addEventListener('DOMContentLoaded',lockCheck);
+function hideAnswerSetup(){document.querySelectorAll('.sent').forEach(function(card){let inp=card.querySelector('input.write');if(!inp||card.querySelector('.hideBtn'))return;
+ let btn=document.createElement('button');btn.className='ghost hideBtn';btn.textContent='🙈 Hide answer — write from memory (notebook scan)';
+ btn.onclick=function(){let hid=card.classList.toggle('answerHidden');card.querySelectorAll('.kr,.rom').forEach(e=>e.style.display=hid?'none':'');
+  card.querySelectorAll('.small').forEach(e=>{if(e.textContent.includes('Word by word'))e.style.display=hid?'none':''});
+  btn.textContent=hid?'👁 Show answer again':'🙈 Hide answer — write from memory (notebook scan)';
+  if(hid)inp.placeholder='Memory bata lekha… English/Nepali meaning herera Korean lekha'};
+ inp.parentNode.insertBefore(btn,inp);inp.parentNode.insertBefore(document.createElement('br'),inp)})}
+document.addEventListener('DOMContentLoaded',function(){setTimeout(hideAnswerSetup,300)});
