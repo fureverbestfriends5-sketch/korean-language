@@ -2,11 +2,15 @@
 function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function speak(t){try{let u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function norm(s){return String(s||'').replace(/[\s.!?]/g,'')}
+function shuffleSeed(arr,seed){let a=arr.slice();let x=seed*997+13;for(let i=a.length-1;i>0;i--){x=(x*9301+49297)%233280;let j=Math.floor(x/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function saveProgress(key,score){try{let d=JSON.parse(localStorage.getItem('sumanProgress')||'{}');d[key]={score:score,date:new Date().toISOString().slice(0,10)};localStorage.setItem('sumanProgress',JSON.stringify(d));
+let days=JSON.parse(localStorage.getItem('sumanDays')||'[]');let today=new Date().toISOString().slice(0,10);if(!days.includes(today))days.push(today);localStorage.setItem('sumanDays',JSON.stringify(days))}catch(e){}}
+function speakSpeed(t,r){try{let u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=r;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function submitRecord(name,level,score,result,answers,btn,note){
  btn.disabled=true;btn.textContent='Sending…';
  fetch(BACKEND_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
  body:JSON.stringify({name:name,level:level,score:score,result:result,answers:answers})})
- .then(()=>{btn.textContent='✅ Submitted to Yuwaraj';try{let d=JSON.parse(localStorage.getItem('sumanDone')||'[]');if(!d.includes(name))d.push(name);localStorage.setItem('sumanDone',JSON.stringify(d))}catch(e){}note.innerHTML='✅ Done! Record sent directly to Yuwaraj.'})
+ .then(()=>{btn.textContent='✅ Submitted to Yuwaraj';saveProgress(name,score);try{let d=JSON.parse(localStorage.getItem('sumanDone')||'[]');if(!d.includes(name))d.push(name);localStorage.setItem('sumanDone',JSON.stringify(d))}catch(e){};document.querySelectorAll('.locked-answer').forEach(b=>{b.disabled=false;b.textContent=b.textContent.replace('🔒 ','')});note.innerHTML='✅ Done! Record sent directly to Yuwaraj.'})
  .catch(()=>{btn.disabled=false;btn.textContent='✅ Submit to Yuwaraj';note.textContent='⚠️ Sending failed. Try again.'});
 }
 function record(btn,status,box){
@@ -22,7 +26,7 @@ function romanToHangul(input){
  const ini={'g':0,'kk':1,'k':15,'n':2,'d':3,'tt':4,'t':16,'r':5,'l':5,'m':6,'b':7,'pp':8,'p':17,'s':9,'ss':10,'j':12,'jj':13,'ch':14,'h':18,'':11};
  const vow={'a':0,'ae':1,'ya':2,'yae':3,'eo':4,'e':5,'yeo':6,'ye':7,'o':8,'yo':12,'u':13,'yu':17,'eu':18,'ui':19,'i':20,'wa':9,'wae':10,'oe':11,'wo':14,'we':15,'wi':16};
  const fin={'':0,'g':1,'k':1,'n':4,'d':7,'t':7,'r':8,'l':8,'m':16,'b':17,'p':17,'s':19,'ss':20,'ng':21,'j':22,'ch':23,'h':27};
- let s=input.toLowerCase().replace(/[^a-z ]/g,' '),out='';
+ let dict={'haksaeng':'학생','jeoneun':'저는','gamsahamnida':'감사합니다','annyeonghaseyo':'안녕하세요','eoseo oseyo':'어서 오세요'};let low=input.toLowerCase().trim();if(dict[low])return dict[low];let s=input.toLowerCase().replace(/[^a-z ]/g,' '),out='';
  s.split(' ').forEach(word=>{
   let i=0;
   while(i<word.length){
@@ -123,3 +127,4 @@ document.addEventListener('DOMContentLoaded',()=>{
   btns[1].onclick=()=>{let r=document.getElementById('rec'); if(r)r.click();};
  });
 });
+
