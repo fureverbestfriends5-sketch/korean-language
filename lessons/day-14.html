@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 14 — Suman Korean</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<header><h1>🇰🇷 Suman Korean</h1><p>Restaurant serving + overall Korean · 2 hours/day · 2 months</p>
+<nav class="nav"><a href="../index.html">🏠 Hub</a><a href="../index.html#lessons">📚 Daily Lessons</a><a href="../index.html#tests">📝 Weekly Tests</a><a href="../level-test.html">🎯 Level Test</a><a href="../roadmap.html">🗺️ Roadmap</a><a href="../vocabulary.html">🃏 Vocabulary</a><a href="../grammar.html">🧩 Grammar</a><a href="../listening.html">🎧 Listening</a><a href="../hangul.html">🔡 Hangul</a><a href="../progress.html">📈 Progress</a></nav></header>
+<main><section class="card"><p class="small">Week 2 — Greeting and seating</p><h2>Day 14 — Week 2 role-play</h2>
+<p>Listen, say each sentence <b>10 times out loud</b>, type it in Korean, then speaking + analysis + submit.</p><div id="sents"></div></section>
+<section class="card"><h3>📖 Reading check</h3><div id="reading"></div></section>
+<section class="card"><h3>🎙️ Speaking</h3><p><b>Prompt:</b> Full greeting to seating role-play.</p>
+<button id="rec">🎙️ Record</button><span id="recStatus"></span>
+<textarea id="speak" rows="4" placeholder="여기에 쓰세요… (or type what you said)"></textarea>
+<button class="ghost" id="model">✅ Show correct speaking answer</button><div id="modelBox"></div></section>
+<section class="card"><h3>💼 Use at work</h3><p>Write one sentence you used for real at work, and anything hard today.</p>
+<input id="work" placeholder="오늘 일하면서 쓴 문장…"><input id="hard" placeholder="어려웠던 것…"></section>
+<section class="card"><h3>Check, correct, then submit ✅</h3>
+<button class="ghost" id="analyse">🔍 Analyse my answers</button>
+<button id="submit">✅ Submit Day 14 to Yuwaraj</button>
+<a href="../index.html#lessons"><button class="ghost">🏠 Back to Hub</button></a>
+<div id="analysis"></div><p id="note"></p>
+<p><a href="day-13.html">← Day 13</a> <a href="day-15.html">Day 15 →</a></p></section>
+<script>
+const day=DAYS[13];
+document.getElementById('sents').innerHTML=day.sents.map((s,j)=>
+ '<div class="sent"><div class="kr">'+esc(s[0])+'</div><div>'+esc(s[1])+'</div>'+
+ '<button class="ghost" onclick="speak(day.sents['+j+'][0])">🔊 Listen</button>'+
+ '<label><input type="checkbox" class="said" style="width:auto"> I said it 10 times</label>'+
+ '<input class="write" placeholder="여기에 쓰세요…"><button class="ghost" onclick="checkWrite('+j+',this)">✅ Check answer</button><div class="fb"></div>'+
+ '<p><b>Related question</b><br>What does it mean? '+
+ [s[1],day.sents[(j+1)%5][1],day.sents[(j+2)%5][1]].map((o,k)=>'<button class="ghost" onclick="rel(this,'+(k===0)+','+j+')">'+esc(o)+'</button>').join('')+
+ '</p></div>').join('');
+function rel(btn,ok,j){btn.insertAdjacentHTML('afterend','<div>'+(ok?'✅ Correct!':'❌ Wrong.')+'<br><b>Reason:</b> <span class="kr">'+esc(day.sents[j][0])+'</span> means ''+esc(day.sents[j][1])+'' in polite customer Korean.<br><b>Similar question:</b> Say it out loud, then type it: <span class="kr">'+esc(day.sents[j][0])+'</span></div>')}
+function checkWrite(j,btn){let inp=btn.parentElement.querySelector('.write');let ok=norm(inp.value)===norm(day.sents[j][0]);
+ btn.parentElement.querySelector('.fb').innerHTML='<div>'+(ok?'✅ Correct! Well done.':'❌ Wrong. You wrote: '+esc(inp.value||'(empty)'))+
+ '<br><b>Correct answer:</b> <span class="kr">'+esc(day.sents[j][0])+'</span> — '+esc(day.sents[j][1])+
+ '<br><b>Reason:</b> Polite customer form; spelling and ending 요/니다/세요 must match.'+
+ '<br><b>Similar question:</b> Now write this similar sentence: <span class="kr">'+esc(day.sents[(j+1)%5][0])+'</span> ('+esc(day.sents[(j+1)%5][1])+')</div>'}
+document.getElementById('reading').innerHTML='<p class="kr">'+esc(day.sents[0][0])+' '+esc(day.sents[1][0])+'</p><p><b>Related question:</b> What is the meaning?</p>'+
+[day.sents[0][1]+' / '+day.sents[1][1],day.sents[2][1],day.sents[3][1]].map((o,k)=>'<button class="ghost" onclick="this.insertAdjacentHTML(\'afterend\','+(k===0?"' ✅ Correct!'":"' ❌ Wrong.'")+')">'+esc(o)+'</button>').join('');
+document.getElementById('rec').onclick=()=>record(rec,recStatus,speak);
+const modelText=day.sents.map(s=>s[0]).join(' ');
+document.getElementById('model').onclick=()=>{modelBox.innerHTML='<div class="card"><b>Correct speaking answer:</b><p class="kr">'+esc(modelText)+'</p><button onclick="speak(modelText)">🔊 Listen</button><button id="fill">✍️ Write correct speaking answer for me</button></div>';speak(modelText);fill.onclick=()=>speak.value=modelText;};
+function analyse(){
+ let rows='',good=0;
+ document.querySelectorAll('.write').forEach((inp,j)=>{
+  let ok=norm(inp.value)===norm(day.sents[j][0]); if(ok)good++;
+  rows+='<li>'+(ok?'✅':'❌')+' You wrote: '+esc(inp.value||'(empty)')+'<br>Correct: <b class="kr">'+esc(day.sents[j][0])+'</b> — '+esc(day.sents[j][1])+
+  (ok?'':'<br>Why: polite customer form; check spelling and ending 요/니다/세요.')+
+  '<div><b>Related question</b><br>Say it 3 times: <span class="kr">'+esc(day.sents[j][0])+'</span></div></li>';
+ });
+ analysis.innerHTML='<div class="card"><h3>Analysis: '+good+'/5 writing correct</h3><ul>'+rows+'</ul><p><b>Speaking:</b> '+esc(speak.value||'(empty — record or type)')+'</p><p><b>Suggestion:</b> '+(good===5?'Excellent! Use one sentence at work today.':'Fix wrong sentences, say each 10 times, then submit.')+'</p><button class="ghost" id="fillAll">✍️ Write correct answers for me</button></div>';
+ fillAll.onclick=()=>document.querySelectorAll('.write').forEach((inp,j)=>inp.value=day.sents[j][0]);
+ return good;
+}
+document.getElementById('analyse').onclick=analyse;
+document.getElementById('submit').onclick=function(){
+ let good=analyse();
+ let result='🇰🇷 SUMAN KOREAN — DAY 14 RECORD\n'+day.title+'\nWriting: '+good+'/5\n'+
+ [...document.querySelectorAll('.write')].map((x,j)=>(j+1)+'. '+(x.value||'(empty)')+' | correct: '+day.sents[j][0]).join('\n')+
+ '\nSaid 10x: '+[...document.querySelectorAll('.said')].filter(x=>x.checked).length+'/5\nSpeaking: '+(speak.value||'(empty)')+'\nWork: '+(work.value||'')+'\nHard: '+(hard.value||'');
+ submitRecord('Suman Sapkota — Day 14','Day 14',Math.round(good/5*100)+'%',result,{day:14},this,note);
+};
+</script></main><script src="../assets/data.js"></script><script src="../assets/app.js"></script></body></html>
