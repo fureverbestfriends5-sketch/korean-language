@@ -515,6 +515,10 @@ function lessonState(n){
   if(!state.lessons[n]) state.lessons[n]={typed:{},said:{},intro:"",work:"",note:"",sent:false};
   return state.lessons[n];
 }
+function modelAnswer(n,day){
+  if(n===1) return DAY1_INTRO;
+  return day.sents.map(function(x){return x[0];}).join(" ");
+}
 function lessonItem(day,i){
   var it=day.sents[i], L=lessonState(state.currentDay), key="s"+i;
   return '<div class="q"><div class="q-num">Sentence '+(i+1)+' of '+day.sents.length+'</div>'+
@@ -529,13 +533,19 @@ VIEWS.lesson=function(){
   return '<section class="card"><h2>Day '+n+' — '+esc(day.title)+' 🎤</h2>'+
   '<p class="lede"><b>'+esc(day.theme)+'</b><br>Do every part like a test: listen, say out loud 10 times, type in Korean, record speaking, use one sentence at work. Then submit — your record goes directly to Yuwaraj.</p>'+
   '<h3>Part A — Today\'s sentences</h3>'+day.sents.map(function(_,i){return lessonItem(day,i);}).join("")+
+  '<h3>Part A2 — Reading check</h3><p><b>Related question</b></p><div class="q"><p class="q-text">Read each sentence above out loud slowly. Then answer: which sentence means <b>\"'+esc(day.sents[0][1])+'\"</b>?</p>'+
+  day.sents.slice(0,3).map(function(it,i){return '<button type="button" class="ghost-btn" data-readq="'+(i===0?"1":"0")+'" style="margin:3px"><span class="kr">'+esc(it[0])+'</span></button>';}).join("")+
+  '<p class="hint" id="readFb"></p></div>'+
   '<h3>Part B — Speaking record</h3><div class="q">'+
   '<p class="q-text">'+esc(day.prompt)+'</p>'+
   (n===1?'<div class="speak-box"><p class="kr">'+esc(DAY1_INTRO)+'</p></div><div class="rec-row"><button type="button" class="ghost-btn" data-say="'+esc(DAY1_INTRO)+'">🔊 Listen</button></div>':'')+
   '<div class="rec-row"><button type="button" class="rec-btn" id="d1Rec"><span class="dot"></span><span>Record</span></button>'+
   '<span class="rec-status" id="d1RecStatus"></span></div><div id="d1Audio"></div>'+
   '<label class="f" for="d1Intro">Your words <small>Written automatically if your phone supports it. If not, type what you said.</small></label>'+
-  '<textarea class="kr" id="d1Intro" placeholder="여기에 쓰세요…">'+esc(L.intro)+'</textarea></div>'+
+  '<textarea class="kr" id="d1Intro" placeholder="여기에 쓰세요…">'+esc(L.intro)+'</textarea>'+
+  '<div class="send-actions"><button type="button" class="ghost-btn" id="d1Model">✅ Show correct speaking answer</button>'+
+  '<button type="button" class="ghost-btn" id="d1ModelSay">🔊 Hear correct answer</button></div>'+
+  '<div id="d1ModelBox"></div></div>'+
   '<h3>Part C — Use it at work</h3><div class="q">'+
   '<label class="f" for="d1Work">Which Korean sentence did you use for real at work today?</label>'+
   '<textarea class="kr" id="d1Work" placeholder="예: 어서 오세요!">'+esc(L.work)+'</textarea>'+
@@ -562,11 +572,29 @@ VIEWS.lesson.bind=function(){
   $("d1Intro").addEventListener("input",function(e){ L.intro=e.target.value; });
   $("d1Work").addEventListener("input",function(e){ L.work=e.target.value; });
   $("d1Note").addEventListener("input",function(e){ L.note=e.target.value; });
+  stage.querySelectorAll("[data-readq]").forEach(function(b){
+    b.addEventListener("click",function(){ $("readFb").textContent=b.getAttribute("data-readq")==="1"?"✅ Correct reading!":"❌ Wrong. Read again slowly — correct sentence is the first one above. Why: its words mean exactly that."; });
+  });
   $("d1Submit").addEventListener("click",submitLesson);
   $("d1Analyse").addEventListener("click",analyseLesson);
   $("d1SpeakFix").addEventListener("click",function(){ speakKorean(day.sents.map(function(x){return x[0];}).join(" ")); });
   $("backHub").addEventListener("click",function(){ state.step=0; render(true); });
   $("d1Rec").addEventListener("click",toggleDay1Record);
+  function showModel(){
+    var model=modelAnswer(n,day), intro=(L.intro||"").trim();
+    var keys=model.replace(/[.!?]/g,"").split(/\s+/).filter(function(w){return w.length>1;});
+    var hit=keys.filter(function(k){return intro.indexOf(k)>-1;});
+    var miss=keys.filter(function(k){return intro.indexOf(k)<0;}).slice(0,8);
+    $("d1ModelBox").innerHTML='<div class="phase"><div class="phase-head"><span class="when">Correct answer</span><h3>Say it like this 🎤</h3></div>'+
+      '<p class="kr">'+esc(model)+'</p>'+
+      (intro?'<p>Your speaking matched <b>'+hit.length+'/'+keys.length+'</b> key words.'+(miss.length?' Missing words: <b class="kr">'+esc(miss.join(", "))+'</b>.':' Excellent — all key words present!')+'</p>':'<p>Record yourself first, then compare with this correct answer.</p>')+
+      '<div class="send-actions"><button type="button" class="primary-btn" id="d1FillSpeak">✍️ Write correct speaking answer for me</button></div></div>';
+    $("d1FillSpeak").addEventListener("click",function(){ L.intro=model; $("d1Intro").value=model;
+      $("d1ModelBox").insertAdjacentHTML("beforeend",'<p>✅ Correct speaking answer written above. Read it out loud 3 times, record again, then submit.</p>'); });
+    speakKorean(model);
+  }
+  $("d1Model").addEventListener("click",showModel);
+  $("d1ModelSay").addEventListener("click",function(){ speakKorean(modelAnswer(n,day)); });
 };
 function toggleDay1Record(){
   var btn=$("d1Rec"), status=$("d1RecStatus"), L=lessonState(state.currentDay);
@@ -614,6 +642,7 @@ function lessonResultText(){
   lines.push("Used at work: "+(L.work||"(empty)"));
   lines.push("Hard today: "+(L.note||"-"));
   var good=0; day.sents.forEach(function(it,i){ if(normK(L.typed["s"+i])===normK(it[0])) good++; });
+  day.sents.forEach(function(it,i){ if(normK(L.typed["s"+i])!==normK(it[0])) lines.push("Wrong "+(i+1)+": wrote "+(L.typed["s"+i]||"(empty)")+" | correct "+it[0]+" | why: means "+it[1]+", polite customer form"); });
   lines.push("Website analysis: typing "+good+"/"+day.sents.length+" correct; speaking words: "+((L.intro||"").trim()?(L.intro.trim().split(/\s+/).length):0));
   return lines.join("\n");
 }
@@ -637,7 +666,14 @@ function analyseLesson(){
         if(!missing.length && !extra.length) wTip+=" Words are right — check spacing and punctuation.";
       }
     }
-    rows.push('<li>'+(ok?"✅":(typed?"✏️":"⬜"))+' <b>'+esc(it[0])+'</b>'+(ok?" — writing correct!":(typed?' — you wrote: <span class="kr">'+esc(typed)+'</span>. Correct writing: <b class="kr">'+esc(it[0])+'</b>.'+wTip:' — writing empty. Type: <b class="kr">'+esc(it[0])+'</b>'))+(L.said["s"+i]?"":" · ⚠️ say it 10 times out loud")+'</li>');
+    var why = ok ? " Why correct: exact words + polite ending match customer Korean."
+      : " Why correct answer is <b class=\"kr\">"+esc(it[0])+"</b>: it means \""+esc(it[1])+"\" and uses polite customer form. Your answer differed in: "+(typed?esc(wTip.replace(/<[^>]+>/g,"")):"empty writing")+".";
+    var others=day.sents.filter(function(x){return x[0]!==it[0];}).slice(0,2);
+    var relOpts=[it[1]].concat(others.map(function(x){return x[1];}));
+    var rel='<div style="margin-top:10px;padding-top:8px;border-top:1px dashed #ccc"><b>Related question</b><br>What does <b class="kr">'+esc(it[0])+'</b> mean?<br>'+
+      relOpts.map(function(o,j){return '<button type="button" class="ghost-btn" data-rel="'+i+'" data-ok="'+(j===0?"1":"0")+'" style="margin:3px">'+esc(o)+'</button>';}).join("")+
+      '<span id="relFb'+i+'"></span></div>';
+    rows.push('<li>'+(ok?"✅":(typed?"✏️":"⬜"))+' <b>'+esc(it[0])+'</b>'+(ok?" — writing correct!":(typed?' — you wrote: <span class="kr">'+esc(typed)+'</span>. Correct writing: <b class="kr">'+esc(it[0])+'</b>.'+wTip:' — writing empty. Type: <b class="kr">'+esc(it[0])+'</b>'))+why+(L.said["s"+i]?"":" · ⚠️ say it 10 times out loud")+rel+'</li>');
     if(!L.said["s"+i]) tips.push("Say sentence "+(i+1)+" out loud 10 times — speaking is your main gap.");
   });
   var intro=(L.intro||"").trim(), introWords=intro?intro.split(/\s+/).length:0;
@@ -655,9 +691,15 @@ function analyseLesson(){
   var verdict = pct===100 ? "Perfect typing! Now focus on speaking speed." : pct>=60 ? "Good start. Fix the ✏️ sentences above, then submit." : "Keep going. Copy each correct sentence slowly, say it, then type again without looking.";
   $("d1Analysis").innerHTML='<div class="phase"><div class="phase-head"><span class="when">Analysis</span><h3>Your Day '+n+' check: '+pct+'% writing correct</h3></div>'+
     '<p>'+esc(verdict)+'</p><ul>'+rows.join("")+'</ul>'+
-    '<p><b>Speaking suggestion:</b> '+esc(speakTip)+'</p>'+
+    '<p><b>Speaking suggestion:</b> '+esc(speakTip)+'</p><p><b>Correct speaking answer:</b> <span class="kr">'+esc(modelAnswer(n,day))+'</span></p>'+
     (tips.length?'<p><b>Next steps:</b></p><ul>'+tips.slice(0,4).map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+'</ul>':'<p><b>Next step:</b> tap 🔊 Hear correct sentences, repeat out loud, then submit.</p>')+
     '<div class="send-actions"><button type="button" class="primary-btn" id="d1FillCorrect">✍️ Write correct answers for me</button></div></div>';
+  stage.querySelectorAll("[data-rel]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var fb=$("relFb"+b.getAttribute("data-rel"));
+      fb.textContent = b.getAttribute("data-ok")==="1" ? " ✅ Correct!" : " ❌ Try again — read the sentence meaning above.";
+    });
+  });
   $("d1FillCorrect").addEventListener("click",function(){
     day.sents.forEach(function(it,i){ L.typed["s"+i]=it[0]; var el=$("ls"+i); if(el) el.value=it[0]; });
     if(n===1){ L.intro=DAY1_INTRO; $("d1Intro").value=DAY1_INTRO; }
@@ -678,7 +720,7 @@ function submitLesson(){
   fetch(BACKEND_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify({name:(state.about.name||"Suman Sapkota")+" — Day "+n,level:"Day "+n+" "+day.title,score:pct+"%",result:lessonResultText(),answers:{day:n,lesson:L}})})
   .then(function(){ L.sent=true; btn.textContent="✅ Day "+n+" submitted to Yuwaraj";
-    note.textContent="✅ Done! Your Day "+n+" record was sent directly to Yuwaraj."; })
+    note.textContent="✅ Done! Your Day "+n+" record was sent directly to Yuwaraj. Review below: see where you went wrong and why."; analyseLesson(); })
   .catch(function(){ btn.disabled=false; btn.textContent="✅ Submit Day "+n+" to Yuwaraj";
     note.textContent="⚠️ Sending failed. Check internet and tap Submit again."; });
 }
