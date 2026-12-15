@@ -27,7 +27,7 @@ document.getElementById('sents').innerHTML=day.sents.map((s,j)=>
  '<p><b>Related question</b><br>What does it mean? '+
  [s[1],day.sents[(j+1)%5][1],day.sents[(j+2)%5][1]].map((o,k)=>'<button class="ghost" onclick="rel(this,'+(k===0)+','+j+')">'+esc(o)+'</button>').join('')+
  '</p></div>').join('');
-function rel(btn,ok,j){btn.insertAdjacentHTML('afterend','<div>'+(ok?'✅ Correct!':'❌ Wrong.')+'<br><b>Reason:</b> <span class="kr">'+esc(day.sents[j][0])+'</span> means ''+esc(day.sents[j][1])+'' in polite customer Korean.<br><b>Similar question:</b> Say it out loud, then type it: <span class="kr">'+esc(day.sents[j][0])+'</span></div>')}
+function rel(btn,ok,j){btn.insertAdjacentHTML('afterend','<div>'+(ok?'✅ Correct!':'❌ Wrong.')+'<br><b>Reason:</b> <span class="kr">'+esc(day.sents[j][0])+'</span> means: '+esc(day.sents[j][1])+' in polite customer Korean.<br><b>Similar question:</b> Say it out loud, then type it: <span class="kr">'+esc(day.sents[j][0])+'</span></div>')}
 function checkWrite(j,btn){let inp=btn.parentElement.querySelector('.write');let ok=norm(inp.value)===norm(day.sents[j][0]);
  btn.parentElement.querySelector('.fb').innerHTML='<div>'+(ok?'✅ Correct! Well done.':'❌ Wrong. You wrote: '+esc(inp.value||'(empty)'))+
  '<br><b>Correct answer:</b> <span class="kr">'+esc(day.sents[j][0])+'</span> — '+esc(day.sents[j][1])+
