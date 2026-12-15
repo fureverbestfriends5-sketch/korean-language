@@ -5,10 +5,10 @@
 <main><section class="card"><p class="small">Week 1 — Speak what you know</p><h2>Day 3 — Time and days</h2>
 <p>Listen, say each sentence <b>10 times out loud</b>, type it in Korean, then speaking + analysis + submit.</p><div id="sents"></div></section>
 <section class="card"><h3>📖 Reading check</h3><div id="reading"></div></section>
-<section class="card"><h3>🎙️ Speaking</h3><p><b>Prompt:</b> Say your work schedule this week.</p>
+<section class="card"><h3>🎙️ Speaking</h3><p><b>Prompt:</b> Say your work schedule this week.</p><p><b>Say all 5 sentences above out loud, record 30–60 seconds.</b></p>
 <button id="rec">🎙️ Record</button><span id="recStatus"></span>
 <textarea id="speak" rows="4" placeholder="여기에 쓰세요… (or type what you said)"></textarea>
-<button class="ghost" id="model">✅ Show correct speaking answer</button><div id="modelBox"></div></section>
+<button class="ghost locked-answer" id="model" disabled>🔒 Show correct speaking answer (after submit)</button><div id="modelBox"></div></section>
 <section class="card"><h3>💼 Use at work</h3><p>Write one sentence you used for real at work, and anything hard today.</p>
 <input id="work" placeholder="오늘 일하면서 쓴 문장…"><input id="hard" placeholder="어려웠던 것…"></section>
 <section class="card"><h3>Check, correct, then submit ✅</h3>
@@ -21,11 +21,11 @@
 const day=DAYS[2];
 document.getElementById('sents').innerHTML=day.sents.map((s,j)=>
  '<div class="sent"><div class="kr">'+esc(s[0])+'</div><div>'+esc(s[1])+'</div>'+
- '<button class="ghost" onclick="speak(day.sents['+j+'][0])">🔊 Listen</button>'+
+ '<button class="ghost" onclick="speakSpeed(day.sents['+j+'][0],0.6)">🐢 Slow</button><button class="ghost" onclick="speak(day.sents['+j+'][0])">🔊 Normal</button><button class="ghost" onclick="speakSpeed(day.sents['+j+'][0],1.25)">⚡ Fast</button>'+
  '<label><input type="checkbox" class="said" style="width:auto"> I said it 10 times</label>'+
  '<input class="write" placeholder="여기에 쓰세요…"><button class="ghost" onclick="checkWrite('+j+',this)">✅ Check answer</button><div class="fb"></div>'+
  '<p><b>Related question</b><br>What does it mean? '+
- [s[1],day.sents[(j+1)%5][1],day.sents[(j+2)%5][1]].map((o,k)=>'<button class="ghost" onclick="rel(this,'+(k===0)+','+j+')">'+esc(o)+'</button>').join('')+
+ shuffleSeed([[s[1],1],[day.sents[(j+1)%5][1],0],[day.sents[(j+2)%5][1],0]],3*10+j).map(o=>'<button class="ghost" onclick="rel(this,'+(o[1]===1)+','+j+')">'+esc(o[0])+'</button>').join('')+
  '</p></div>').join('');
 function rel(btn,ok,j){btn.insertAdjacentHTML('afterend','<div>'+(ok?'✅ Correct!':'❌ Wrong.')+'<br><b>Reason:</b> <span class="kr">'+esc(day.sents[j][0])+'</span> means: '+esc(day.sents[j][1])+' in polite customer Korean.<br><b>Similar question:</b> Say it out loud, then type it: <span class="kr">'+esc(day.sents[j][0])+'</span></div>')}
 function checkWrite(j,btn){let inp=btn.parentElement.querySelector('.write');let ok=norm(inp.value)===norm(day.sents[j][0]);
