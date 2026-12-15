@@ -492,11 +492,11 @@ VIEWS.hub=function(){
   '<div class="q"><div class="q-num">Check level</div><p class="q-text">📝 <b>Level Test</b> — listening, speaking, reading, writing and serving Korean.</p>'+
   '<button type="button" class="ghost-btn" data-gostep="2">Open Level Test</button></div>'+
   '<div class="phase"><div class="phase-head"><span class="when">56 days</span><h3>All daily lessons — Day 1 to Day 56</h3></div>'+
-  '<p>8 weeks: speak basics → greeting/seating → orders → serving → problems → payment/phone → boss/fast listening → full shift. Every day: listen, say 10 times, type, record speaking, use at work, submit record to Yuwaraj.</p>'+
+  '<p>8 weeks: speak basics → greeting/seating → orders → serving → problems → payment/phone → boss/fast listening → full shift. Every day: listen, say 10 times, type, record speaking, use at work, submit record to Yuwaraj. Tap any day to go directly to that lesson — like a real website, each day has its own link (example: #day-1).</p><div>'+
   DAYS.map(function(d,i){
-    var head=(i%7===0)?'<p><b>'+esc(d.theme)+'</b></p>':'';
-    return head+'<button type="button" class="ghost-btn" data-day="'+(i+1)+'" style="margin:4px">Day '+(i+1)+': '+esc(d.title)+'</button>';
-  }).join("")+'</div>'+
+    var head=(i%7===0)?'</div><p><b>'+esc(d.theme)+'</b></p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">':'';
+    return head+'<button type="button" class="ghost-btn" data-day="'+(i+1)+'" style="text-align:left;padding:12px"><b>Day '+(i+1)+'</b><br>'+esc(d.title)+' →</button>';
+  }).join("")+'</div></div>'+
   timelineHTML()+
   '<div class="phase"><div class="phase-head"><span class="when">Every day</span><h3>Your 2-hour plan</h3></div>'+
   '<p>60 min restaurant serving Korean · 60 min overall Korean (speaking, grammar, words, writing). Speak out loud every day, record daily.</p></div>'+
@@ -1400,6 +1400,8 @@ function updateNav(){
 }
 function render(scroll){
   var id=STEPS[state.step].id;
+  var hash = id==="hub" ? "#hub" : id==="lesson" ? "#day-"+state.currentDay : "#"+id;
+  if(location.hash!==hash){ try{ history.replaceState(null,"",hash); }catch(e){} }
   document.querySelector(".hero").classList.toggle("compact", state.step>0);
   stage.innerHTML=VIEWS[id]();
   bindMC();
@@ -1416,6 +1418,13 @@ $("nextBtn").addEventListener("click",function(){
   if(id==="speaking") state.finished=true;
   if(state.step<STEPS.length-1){ state.step++; render(true); }
 });
+function applyHash(){
+  var h=(location.hash||"").replace("#","");
+  if(h.indexOf("day-")===0){ var n=parseInt(h.slice(4),10); if(n>=1&&n<=56){ state.currentDay=n; state.step=1; } }
+  else { var idx=STEPS.findIndex(function(x){return x.id===h;}); if(idx>=0) state.step=idx; }
+}
+applyHash();
+window.addEventListener("hashchange",function(){ applyHash(); render(true); });
 render(false);
 </script>
 </body>
