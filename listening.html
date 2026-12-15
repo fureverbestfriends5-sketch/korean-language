@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Listening — Suman Korean</title><link rel="stylesheet" href="assets/style.css"></head><body>
+<title>Listening — Suman Korean</title><link rel="stylesheet" href="assets/style.css"><script src="assets/data.js"></script><script src="assets/app.js"></script></head><body>
 <header><h1>🇰🇷 Suman Korean</h1><p>Restaurant serving + overall Korean · 2 hours/day · 2 months</p>
 <nav class="nav"><a href="index.html">🏠 Hub</a><a href="index.html#lessons">📚 Daily Lessons</a><a href="index.html#tests">📝 Weekly Tests</a><a href="level-test.html">🎯 Level Test</a><a href="roadmap.html">🗺️ Roadmap</a><a href="vocabulary.html">🃏 Vocabulary</a><a href="grammar.html">🧩 Grammar</a><a href="listening.html">🎧 Listening</a><a href="hangul.html">🔡 Hangul</a><a href="progress.html">📈 Progress</a></nav></header>
 <main><section class="card"><h2>🎧 Listening dictation</h2><p>Listen, write what you hear (scan notebook or Roman → Korean also works), then check.</p>
@@ -8,4 +8,4 @@
 <script>let all=[];DAYS.forEach(d=>d.sents.forEach(s=>all.push(s)));let i=Math.floor(Math.random()*all.length);
 play.onclick=()=>speak(all[i][0]);next.onclick=()=>{i=(i+1)%all.length;write.value='';fb.innerHTML='';speak(all[i][0])};
 check.onclick=()=>{let ok=norm(write.value)===norm(all[i][0]);
-fb.innerHTML='<div>'+(ok?'✅ Correct!':'❌ Wrong. You wrote: '+esc(write.value||'(empty)'))+'<br><b>Correct:</b> <span class="kr">'+esc(all[i][0])+'</span> — '+esc(all[i][1])+'<br><b>Reason:</b> Listen for polite ending 요/니다/세요.<br><b>Similar question:</b> Listen and write next sentence.</div>'};</script></main><script src="assets/data.js"></script><script src="assets/app.js"></script></body></html>
+fb.innerHTML='<div>'+(ok?'✅ Correct!':'❌ Wrong. You wrote: '+esc(write.value||'(empty)'))+'<br><b>Correct:</b> <span class="kr">'+esc(all[i][0])+'</span> — '+esc(all[i][1])+'<br><b>Reason:</b> Listen for polite ending 요/니다/세요.<br><b>Similar question:</b> Listen and write next sentence.</div>'};</script></main></body></html>
